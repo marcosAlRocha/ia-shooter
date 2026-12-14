@@ -61,6 +61,8 @@ namespace Vanguard
         private float animTime;
         private float recoil;
 
+        public static SquadManager Instance { get; private set; }
+
         public int ActiveCount => activeCount;
 
         public int VisibleCount => visibleCount;
@@ -70,6 +72,7 @@ namespace Vanguard
 
         private void Awake()
         {
+            Instance = this;
             cachedTransform = transform;
             FermatSpiral.Fill(offsets, SquadRules.VISUAL_CAP, spacing);
 
@@ -93,6 +96,11 @@ namespace Vanguard
             if (dragInput != null) SnapToInput();
 
             SetCount(startCount);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         /// <summary>Injeta dependências antes do Start (testes e montagem por código).</summary>

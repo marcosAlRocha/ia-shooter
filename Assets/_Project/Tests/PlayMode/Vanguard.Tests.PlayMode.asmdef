@@ -5,6 +5,7 @@
         "Vanguard.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
+        "Unity.TextMeshPro",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework"
     ],

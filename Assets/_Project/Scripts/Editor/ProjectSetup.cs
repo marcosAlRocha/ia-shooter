@@ -15,12 +15,12 @@ namespace Vanguard.EditorTools
     /// </summary>
     public static class ProjectSetup
     {
-        public const string LAYER_SQUAD = "Squad";
-        public const string LAYER_GATES = "Gates";
-        public const string LAYER_ENEMIES = "Enemies";
-        public const string LAYER_OBSTACLES = "Obstacles";
-        public const string LAYER_PICKUPS = "Pickups";
-        public const string LAYER_PROJECTILES = "Projectiles";
+        public const string LAYER_SQUAD = ProjectLayers.SQUAD;
+        public const string LAYER_GATES = ProjectLayers.GATES;
+        public const string LAYER_ENEMIES = ProjectLayers.ENEMIES;
+        public const string LAYER_OBSTACLES = ProjectLayers.OBSTACLES;
+        public const string LAYER_PICKUPS = ProjectLayers.PICKUPS;
+        public const string LAYER_PROJECTILES = ProjectLayers.PROJECTILES;
 
         // Barris e caixotes usam a layer Obstacles e se diferenciam por tag.
         public const string TAG_BARREL = "Barrel";
