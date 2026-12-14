@@ -158,6 +158,8 @@ Respeite a matriz de colisão configurada no projeto:
 \- `Projectiles` colide apenas com: `Enemies`, `Gates` (evolutivos), `Obstacles` (barris/caixotes).
 
 \- `Enemies` colide apenas com: `Squad`, `Projectiles`.
+\- Barris e caixotes usam a layer `Obstacles` e se diferenciam pelas tags `Barrel` e `Crate`.
+\- Tudo isso é criado pelo menu `Vanguard/Setup/Project` (`ProjectSetup.cs`), que também gera `MainCamera.prefab` (pitch 50°, FOV 45) e a `MainScene`.
 
 
 
