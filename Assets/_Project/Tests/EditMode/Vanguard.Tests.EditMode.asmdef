@@ -3,6 +3,7 @@
     "rootNamespace": "Vanguard.Tests",
     "references": [
         "Vanguard.Runtime",
+        "Vanguard.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

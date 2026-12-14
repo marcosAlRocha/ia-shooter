@@ -1,15 +1,13 @@
 using TMPro;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
 
 namespace Vanguard.EditorTools
 {
     /// <summary>
     /// Menu Vanguard/Setup/Enemies: dados (comum, blindado, concreto, barril), materiais, prefabs
-    /// em Prefabs/Enemies e instâncias de demonstração em "--- Demo ---". Idempotente.
+    /// em Prefabs/Enemies. Idempotente.
     /// Pré-requisitos: Vanguard/Setup/Core (evento GoldDropped) e Vanguard/Setup/Damage (SOs base).
     /// </summary>
     public static class EnemySetup
@@ -26,8 +24,6 @@ namespace Vanguard.EditorTools
         public const string CONCRETE_PREFAB_PATH = "Assets/_Project/Prefabs/Enemies/ConcreteObstacle.prefab";
         public const string BARREL_PREFAB_PATH = "Assets/_Project/Prefabs/Enemies/ExplosiveBarrel.prefab";
 
-        private const string SCENE_PATH = "Assets/_Project/Scenes/MainScene.unity";
-        private const string DEMO_ROOT = "--- Demo ---";
 
         [MenuItem("Vanguard/Setup/Enemies")]
         public static void Apply()
@@ -56,10 +52,8 @@ namespace Vanguard.EditorTools
             CreateConcretePrefab(concrete, concreteMaterial);
             CreateBarrelPrefab(barrel, barrelMaterial);
 
-            PlaceDemoEnemies();
-
             AssetDatabase.SaveAssets();
-            Debug.Log("[Vanguard] Setup dos inimigos concluído (dados, prefabs e demonstração).");
+            Debug.Log("[Vanguard] Setup dos inimigos concluído (dados e prefabs).");
         }
 
         // ---------------------------------------------------------------- Dados
@@ -187,40 +181,6 @@ namespace Vanguard.EditorTools
 
             PrefabUtility.SaveAsPrefabAsset(barrel, BARREL_PREFAB_PATH);
             Object.DestroyImmediate(barrel);
-        }
-
-        // ---------------------------------------------------------------- Demonstração
-
-        private static void PlaceDemoEnemies()
-        {
-            Scene scene = EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single);
-
-            if (Object.FindFirstObjectByType<EnemyBase>() == null)
-            {
-                GameObject root = null;
-                foreach (GameObject go in scene.GetRootGameObjects())
-                {
-                    if (go.name == DEMO_ROOT) { root = go; break; }
-                }
-
-                if (root == null) root = new GameObject(DEMO_ROOT);
-
-                SpawnDemo(COMMON_PREFAB_PATH, "Demo_EnemyCommon", new Vector3(-1.5f, 0f, 30f), scene, root.transform);
-                SpawnDemo(ARMORED_PREFAB_PATH, "Demo_EnemyArmored", new Vector3(2f, 0f, 38f), scene, root.transform);
-                SpawnDemo(BARREL_PREFAB_PATH, "Demo_Barrel", new Vector3(-3f, 0f, 22f), scene, root.transform);
-            }
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-        }
-
-        private static void SpawnDemo(string prefabPath, string name, Vector3 position, Scene scene, Transform parent)
-        {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-            instance.name = name;
-            instance.transform.SetParent(parent, false);
-            instance.transform.position = position;
         }
     }
 }

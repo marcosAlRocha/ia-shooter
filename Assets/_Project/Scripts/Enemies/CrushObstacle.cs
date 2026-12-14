@@ -26,6 +26,16 @@ namespace Vanguard
             set => data = value;
         }
 
+        private void Awake()
+        {
+            PooledLookup<CrushObstacle>.Add(gameObject, this);
+        }
+
+        private void OnDestroy()
+        {
+            PooledLookup<CrushObstacle>.Remove(gameObject);
+        }
+
         /// <summary>O concreto absorve projéteis sem sofrer dano.</summary>
         public bool BlocksProjectiles => true;
 

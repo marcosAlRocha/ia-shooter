@@ -1,0 +1,395 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54133edc25f4485418fcf47a7856e6a4, type: 3}
+  m_Name: Stage_07
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.StageConfigSO
+  stageNumber: 7
+  isMilestone: 0
+  manualOverride: 0
+  duration: 66
+  act2Start: 18
+  act3Start: 46
+  baseScrollSpeed: 4
+  act2SpeedMultiplier: 1.2
+  enemyHealthMultiplier: 2.03
+  enemySpeedMultiplier: 1.1
+  goldMultiplier: 1.41
+  bossHealthMultiplier: 2.45
+  events:
+  - time: 2
+    type: 1
+    laneX: -2.5
+    count: 1
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 4.1
+    type: 0
+    laneX: 0
+    count: 1
+    spacing: 0
+    left:
+      operation: 3
+      value: 2
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 2
+      value: 2
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 6.4
+    type: 0
+    laneX: 0
+    count: 1
+    spacing: 0
+    left:
+      operation: 1
+      value: 17
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 16
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 8.7
+    type: 0
+    laneX: 0
+    count: 1
+    spacing: 0
+    left:
+      operation: 0
+      value: 12
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 1
+      value: 11
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 10.7
+    type: 1
+    laneX: 2.8
+    count: 3
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 12.6
+    type: 1
+    laneX: -2.6
+    count: 1
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 14.5
+    type: 0
+    laneX: 0
+    count: 1
+    spacing: 0
+    left:
+      operation: 2
+      value: 2
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 3
+      value: 2
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 16.7
+    type: 1
+    laneX: 2.7
+    count: 1
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 18.7
+    type: 5
+    laneX: -0.3
+    count: 1
+    spacing: 0
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 11400000, guid: 8e93847d070ab1c4e9de8718103ffa8b, type: 2}
+  - time: 20.7
+    type: 3
+    laneX: 3.2
+    count: 1
+    spacing: 0
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 22.5
+    type: 4
+    laneX: -2.6
+    count: 1
+    spacing: 0
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 24.2
+    type: 4
+    laneX: -2.8
+    count: 1
+    spacing: 0
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 26.2
+    type: 1
+    laneX: -1
+    count: 3
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 28.2
+    type: 2
+    laneX: -3.1
+    count: 1
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 30.1
+    type: 1
+    laneX: 2.1
+    count: 2
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 32.3
+    type: 1
+    laneX: -1.8
+    count: 4
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 34.5
+    type: 0
+    laneX: 0
+    count: 1
+    spacing: 0
+    left:
+      operation: 2
+      value: 2
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 9
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 36.3
+    type: 1
+    laneX: 2.3
+    count: 2
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 38.2
+    type: 3
+    laneX: -2.7
+    count: 1
+    spacing: 0
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 40.7
+    type: 3
+    laneX: 1.4
+    count: 1
+    spacing: 0
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 42.8
+    type: 2
+    laneX: 0.2
+    count: 1
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 46.2
+    type: 0
+    laneX: 0
+    count: 1
+    spacing: 0
+    left:
+      operation: 2
+      value: 2
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 2
+      value: 2
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 56
+    type: 6
+    laneX: 0
+    count: 0
+    spacing: 0
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}

@@ -81,6 +81,7 @@ namespace Vanguard
             }
 
             Instance = this;
+            State = initialState; // no Awake: o StageDirector pode mudar o estado antes do Start
 
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = TARGET_FRAME_RATE;
@@ -118,7 +119,6 @@ namespace Vanguard
 
         private void Start()
         {
-            State = initialState;
             gameStateChanged?.Raise((int)State);
         }
 

@@ -88,9 +88,9 @@ namespace Vanguard.EditorTools
             so.FindProperty("bossSpawned").objectReferenceValue = LoadEvent<GameEventSO>("BossSpawned");
             so.FindProperty("bossDefeated").objectReferenceValue = LoadEvent<GameEventSO>("BossDefeated");
 
-            // Provisório: sem menu/StageDirector ainda, a cena inicia em Playing para a tropa já atirar.
-            // O fluxo Menu -> Playing entra no Epic 5 (UI) e na Issue 3.6.
-            so.FindProperty("initialState").enumValueIndex = (int)GameState.Playing;
+            // A cena começa em Menu; o StageDirector entra em Playing ao iniciar a fase
+            // (provisório até o menu do Epic 5 chamar BeginStage).
+            so.FindProperty("initialState").enumValueIndex = (int)GameState.Menu;
             so.ApplyModifiedProperties();
 
             if (Object.FindFirstObjectByType<PoolManager>() == null)

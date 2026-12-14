@@ -100,6 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3811604033128421048}
   - component: {fileID: 4952420988865671448}
+  - component: {fileID: 3770206543334359746}
   - component: {fileID: 7185140455627428085}
   m_Layer: 9
   m_Name: MathGate
@@ -146,6 +147,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4.3, y: 1.8, z: 0.6}
   m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &3770206543334359746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2427659705037990491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ac7ec77bb02bfe4183ca2e9a7272a7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.LaneMover
+  ownSpeed: 0
 --- !u!114 &7185140455627428085
 MonoBehaviour:
   m_ObjectHideFlags: 0

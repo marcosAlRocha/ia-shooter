@@ -1,23 +1,19 @@
 using TMPro;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
 
 namespace Vanguard.EditorTools
 {
     /// <summary>
-    /// Menu Vanguard/Setup/Gates: materiais (azul/vermelho), prefab MathGate e um par de demonstração
-    /// na MainScene (raiz "--- Demo ---", removida quando o StageDirector assumir). Idempotente.
+    /// Menu Vanguard/Setup/Gates: materiais (azul/vermelho) e prefab MathGate. Idempotente.
+    /// Os portões são criados pelo StageDirector a partir do pool.
     /// </summary>
     public static class GateSetup
     {
         private const string BLUE_MATERIAL_PATH = "Assets/_Project/Materials/Gate_Blue.mat";
         private const string RED_MATERIAL_PATH = "Assets/_Project/Materials/Gate_Red.mat";
         private const string GATE_PREFAB_PATH = "Assets/_Project/Prefabs/Gates/MathGate.prefab";
-        private const string SCENE_PATH = "Assets/_Project/Scenes/MainScene.unity";
-        private const string DEMO_ROOT = "--- Demo ---";
 
         // Largura de meia pista (pista = 9 m). Dois portões lado a lado com pequena folga.
         private const float GATE_WIDTH = 4.3f;
@@ -31,11 +27,10 @@ namespace Vanguard.EditorTools
         {
             Material blue = CreateGateMaterial(BLUE_MATERIAL_PATH, BLUE);
             Material red = CreateGateMaterial(RED_MATERIAL_PATH, RED);
-            GameObject prefab = CreateGatePrefab(blue, red);
-            PlaceDemoGates(prefab);
+            CreateGatePrefab(blue, red);
 
             AssetDatabase.SaveAssets();
-            Debug.Log("[Vanguard] Setup dos portões concluído (materiais, MathGate, par de demonstração).");
+            Debug.Log("[Vanguard] Setup dos portões concluído (materiais, MathGate).");
         }
 
         private static Material CreateGateMaterial(string path, Color color)
@@ -97,6 +92,8 @@ namespace Vanguard.EditorTools
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.rectTransform.sizeDelta = new Vector2(GATE_WIDTH, GATE_HEIGHT);
 
+            gate.AddComponent<LaneMover>(); // acompanha a rolagem do mundo e volta ao pool ao passar da tropa
+
             MathGate mathGate = gate.AddComponent<MathGate>();
             SerializedObject so = new SerializedObject(mathGate);
             so.FindProperty("triggerCollider").objectReferenceValue = box;
@@ -109,45 +106,6 @@ namespace Vanguard.EditorTools
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(gate, GATE_PREFAB_PATH);
             Object.DestroyImmediate(gate);
             return prefab;
-        }
-
-        private static void PlaceDemoGates(GameObject prefab)
-        {
-            Scene scene = EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single);
-
-            if (Object.FindFirstObjectByType<MathGate>() == null)
-            {
-                GameObject root = new GameObject(DEMO_ROOT);
-                MathGate left = SpawnGate(prefab, scene, root.transform, "Gate_Left", -2.25f, 14f,
-                    GateOperation.Add, -10, true, 5);
-                MathGate right = SpawnGate(prefab, scene, root.transform, "Gate_Right", 2.25f, 14f,
-                    GateOperation.Multiply, 2, false, 0);
-                left.PairedGate = right;
-                right.PairedGate = left;
-                EditorUtility.SetDirty(left);
-                EditorUtility.SetDirty(right);
-            }
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-        }
-
-        private static MathGate SpawnGate(GameObject prefab, Scene scene, Transform parent, string name,
-            float x, float z, GateOperation operation, int value, bool evolvable, int step)
-        {
-            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-            instance.name = name;
-            instance.transform.SetParent(parent, false);
-            instance.transform.position = new Vector3(x, 0f, z);
-
-            MathGate gate = instance.GetComponent<MathGate>();
-            SerializedObject so = new SerializedObject(gate);
-            so.FindProperty("operation").enumValueIndex = (int)operation;
-            so.FindProperty("value").intValue = value;
-            so.FindProperty("isEvolvable").boolValue = evolvable;
-            so.FindProperty("stepPerHit").intValue = step;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            return gate;
         }
     }
 }

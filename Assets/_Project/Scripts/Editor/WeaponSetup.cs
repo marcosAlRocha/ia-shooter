@@ -1,15 +1,13 @@
 using TMPro;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
 
 namespace Vanguard.EditorTools
 {
     /// <summary>
     /// Menu Vanguard/Setup/Weapons: presets de arma (Rifle, Shotgun, Minigun, RocketLauncher),
-    /// prefabs de projétil e de caixote, atirador na tropa e um caixote de demonstração. Idempotente.
+    /// prefabs de projétil e de caixote e atirador na tropa. Idempotente.
     /// </summary>
     public static class WeaponSetup
     {
@@ -25,8 +23,6 @@ namespace Vanguard.EditorTools
         private const string BULLET_MATERIAL_PATH = "Assets/_Project/Materials/Projectile.mat";
         private const string ROCKET_MATERIAL_PATH = "Assets/_Project/Materials/Rocket.mat";
         private const string CRATE_MATERIAL_PATH = "Assets/_Project/Materials/Crate.mat";
-        private const string SCENE_PATH = "Assets/_Project/Scenes/MainScene.unity";
-        private const string DEMO_ROOT = "--- Demo ---";
 
         [MenuItem("Vanguard/Setup/Weapons")]
         public static void Apply()
@@ -41,7 +37,6 @@ namespace Vanguard.EditorTools
 
             // Recria o prefab Squad (agora com SquadShooter ligado às armas) e a instância na cena.
             SquadSetup.Apply();
-            PlaceDemoCrate();
 
             AssetDatabase.SaveAssets();
             Debug.Log("[Vanguard] Setup das armas concluído (presets, projéteis, caixote, atirador).");
@@ -215,6 +210,8 @@ namespace Vanguard.EditorTools
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.rectTransform.sizeDelta = new Vector2(3f, 1f);
 
+            crate.AddComponent<LaneMover>(); // acompanha a rolagem do mundo e volta ao pool
+
             WeaponCrate weaponCrate = crate.AddComponent<WeaponCrate>();
             SerializedObject so = new SerializedObject(weaponCrate);
             so.FindProperty("weapon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<WeaponDataSO>(SHOTGUN_PATH);
@@ -224,31 +221,6 @@ namespace Vanguard.EditorTools
 
             PrefabUtility.SaveAsPrefabAsset(crate, CRATE_PREFAB_PATH);
             Object.DestroyImmediate(crate);
-        }
-
-        private static void PlaceDemoCrate()
-        {
-            Scene scene = EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single);
-
-            if (Object.FindFirstObjectByType<WeaponCrate>() == null)
-            {
-                GameObject root = null;
-                foreach (GameObject go in scene.GetRootGameObjects())
-                {
-                    if (go.name == DEMO_ROOT) { root = go; break; }
-                }
-
-                if (root == null) root = new GameObject(DEMO_ROOT);
-
-                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CRATE_PREFAB_PATH);
-                GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                instance.name = "Demo_WeaponCrate";
-                instance.transform.SetParent(root.transform, false);
-                instance.transform.position = new Vector3(0f, 0f, 9f);
-            }
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
         }
     }
 }

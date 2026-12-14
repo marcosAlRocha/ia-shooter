@@ -37,8 +37,14 @@ namespace Vanguard
 
         private void Awake()
         {
+            PooledLookup<ExplosiveBarrel>.Add(gameObject, this);
             cachedTransform = transform;
             ResetBarrel();
+        }
+
+        private void OnDestroy()
+        {
+            PooledLookup<ExplosiveBarrel>.Remove(gameObject);
         }
 
         private void OnEnable()
