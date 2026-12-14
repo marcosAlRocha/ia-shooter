@@ -58,6 +58,12 @@ namespace Vanguard
         [Tooltip("Quando a tropa chega a 0 soldados, o jogo vai para GameOver.")]
         [SerializeField] private GameEventSO squadEliminated;
 
+        [Tooltip("Quando o boss nasce, o jogo vai de Playing para BossFight.")]
+        [SerializeField] private GameEventSO bossSpawned;
+
+        [Tooltip("Quando o boss é derrotado, o jogo vai para Victory.")]
+        [SerializeField] private GameEventSO bossDefeated;
+
         [Header("Estado inicial")]
         [Tooltip("Estado ao iniciar a cena.")]
         [SerializeField] private GameState initialState = GameState.Menu;
@@ -84,11 +90,25 @@ namespace Vanguard
         private void OnEnable()
         {
             if (squadEliminated != null) squadEliminated.RegisterListener(OnSquadEliminated);
+            if (bossSpawned != null) bossSpawned.RegisterListener(OnBossSpawned);
+            if (bossDefeated != null) bossDefeated.RegisterListener(OnBossDefeated);
         }
 
         private void OnDisable()
         {
             if (squadEliminated != null) squadEliminated.UnregisterListener(OnSquadEliminated);
+            if (bossSpawned != null) bossSpawned.UnregisterListener(OnBossSpawned);
+            if (bossDefeated != null) bossDefeated.UnregisterListener(OnBossDefeated);
+        }
+
+        private void OnBossSpawned()
+        {
+            SetState(GameState.BossFight); // só vale a partir de Playing (regras de transição)
+        }
+
+        private void OnBossDefeated()
+        {
+            SetState(GameState.Victory);
         }
 
         private void OnSquadEliminated()
