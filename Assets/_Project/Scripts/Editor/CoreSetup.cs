@@ -89,6 +89,13 @@ namespace Vanguard.EditorTools
                 go.AddComponent<PoolManager>();
             }
 
+            if (Object.FindFirstObjectByType<DragInput>() == null)
+            {
+                GameObject go = new GameObject("DragInput");
+                go.transform.SetParent(root.transform, false);
+                go.AddComponent<DragInput>();
+            }
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }

@@ -179,6 +179,7 @@ namespace Vanguard.EditorTools
             cam.allowMSAA = false;
 
             cameraObject.AddComponent<AudioListener>();
+            cameraObject.AddComponent<CameraFollowZ>(); // sem alvo = câmera fixa (treadmill)
 
             PrefabUtility.SaveAsPrefabAsset(cameraObject, CAMERA_PREFAB_PATH);
             UnityEngine.Object.DestroyImmediate(cameraObject);
