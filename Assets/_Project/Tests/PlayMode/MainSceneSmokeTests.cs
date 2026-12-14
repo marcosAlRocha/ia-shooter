@@ -38,6 +38,8 @@ namespace Vanguard.Tests
             Assert.NotNull(SquadManager.Instance, "Tropa ausente na cena.");
             Assert.NotNull(SquadShooter.Instance, "Atirador ausente na tropa.");
             Assert.NotNull(DragInput.Instance);
+            Assert.NotNull(GoldManager.Instance, "GoldManager ausente na cena.");
+            Assert.AreEqual(0, GoldManager.Instance.RunGold, "A partida começa com 0 de ouro.");
             Assert.NotNull(GameManager.Instance);
 
             Assert.IsTrue(director.IsRunning);

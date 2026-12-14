@@ -197,8 +197,59 @@ Transform:
   - {fileID: 158556777}
   - {fileID: 1482503752}
   - {fileID: 690526874}
+  - {fileID: 531621976}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &531621975
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 531621976}
+  - component: {fileID: 531621977}
+  m_Layer: 0
+  m_Name: GoldManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &531621976
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531621975}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 240108291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &531621977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531621975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef69ac79cc4b5234b95c5c165fc83a77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.GoldManager
+  config: {fileID: 11400000, guid: 516195d472ef70e4ca8b9df03a24640c, type: 2}
+  goldBonusLevel: 0
+  goldDropped: {fileID: 11400000, guid: c30cd1b619c6cce47ab7bd80d963a1a0, type: 2}
+  victory: {fileID: 11400000, guid: 72d8369af6c8abd41b876d38a91defaa, type: 2}
+  stageStarted: {fileID: 11400000, guid: 2bb14f69942923542adfeb775b3a53f4, type: 2}
+  goldChanged: {fileID: 11400000, guid: 70ec6ec16b22f17489d8501567542033, type: 2}
 --- !u!1 &666285619
 GameObject:
   m_ObjectHideFlags: 0

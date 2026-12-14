@@ -14,6 +14,8 @@ namespace Vanguard.EditorTools
         private const string EVENTS_FOLDER = "Assets/_Project/ScriptableObjects/Events";
         private const string SCENE_PATH = "Assets/_Project/Scenes/MainScene.unity";
         private const string MANAGERS_ROOT = "--- Managers ---";
+        private const string ECONOMY_FOLDER = "Assets/_Project/ScriptableObjects/Economy";
+        private const string GOLD_CONFIG_PATH = ECONOMY_FOLDER + "/GoldConfig.asset";
 
         // Nome do asset -> tipo do canal.
         private static readonly (string name, System.Type type)[] EVENTS =
@@ -37,6 +39,7 @@ namespace Vanguard.EditorTools
         public static void Apply()
         {
             EnsureEvents();
+            EnsureGoldConfig();
             InstallManagers();
             AssetDatabase.SaveAssets();
             Debug.Log("[Vanguard] Setup do Core concluído (eventos + GameManager + PoolManager).");
@@ -58,6 +61,19 @@ namespace Vanguard.EditorTools
                 ScriptableObject asset = ScriptableObject.CreateInstance(type);
                 AssetDatabase.CreateAsset(asset, path);
             }
+        }
+
+        private static void EnsureGoldConfig()
+        {
+            if (!AssetDatabase.IsValidFolder(ECONOMY_FOLDER))
+            {
+                AssetDatabase.CreateFolder("Assets/_Project/ScriptableObjects", "Economy");
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<GoldConfigSO>(GOLD_CONFIG_PATH) != null) return;
+
+            // Só na criação: ajustes manuais do designer nunca são sobrescritos.
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<GoldConfigSO>(), GOLD_CONFIG_PATH);
         }
 
         private static T LoadEvent<T>(string name) where T : ScriptableObject
@@ -99,6 +115,22 @@ namespace Vanguard.EditorTools
                 go.transform.SetParent(root.transform, false);
                 go.AddComponent<PoolManager>();
             }
+
+            GoldManager gold = Object.FindFirstObjectByType<GoldManager>();
+            if (gold == null)
+            {
+                GameObject go = new GameObject("GoldManager");
+                go.transform.SetParent(root.transform, false);
+                gold = go.AddComponent<GoldManager>();
+            }
+
+            SerializedObject goldSo = new SerializedObject(gold);
+            goldSo.FindProperty("config").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GoldConfigSO>(GOLD_CONFIG_PATH);
+            goldSo.FindProperty("goldDropped").objectReferenceValue = LoadEvent<IntEventSO>("GoldDropped");
+            goldSo.FindProperty("goldChanged").objectReferenceValue = LoadEvent<IntEventSO>("GoldChanged");
+            goldSo.FindProperty("victory").objectReferenceValue = LoadEvent<GameEventSO>("Victory");
+            goldSo.FindProperty("stageStarted").objectReferenceValue = LoadEvent<GameEventSO>("StageStarted");
+            goldSo.ApplyModifiedPropertiesWithoutUndo();
 
             if (Object.FindFirstObjectByType<DragInput>() == null)
             {
