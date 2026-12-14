@@ -137,7 +137,7 @@ namespace Vanguard.EditorTools
 
         // ---------------------------------------------------------------- Prefabs
 
-        private static Material CreateMaterial(string path, string shaderName, Color color)
+        internal static Material CreateMaterial(string path, string shaderName, Color color)
         {
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
