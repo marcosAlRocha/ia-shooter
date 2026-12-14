@@ -15,3 +15,4 @@ MonoBehaviour:
   contactDamage: 3
   maxHealth: 10
   moveSpeed: 2
+  goldDrop: 1
