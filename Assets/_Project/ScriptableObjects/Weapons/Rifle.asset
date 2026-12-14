@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b5b2546b1c37d34b8370d95e8e29f1e, type: 3}
+  m_Name: Rifle
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.WeaponDataSO
+  displayName: Rifle
+  fireRate: 4
+  damage: 10
+  projectileCount: 1
+  spreadAngle: 0
+  spreadMode: 0
+  projectileSpeed: 32
+  range: 25
+  splashRadius: 0
+  projectilePrefab: {fileID: 0}
+  poolSize: 32

@@ -10,6 +10,9 @@ namespace Vanguard
     /// </summary>
     public sealed class SquadManager : MonoBehaviour
     {
+        private const float MUZZLE_HEIGHT = 0.3f;
+        private const float MUZZLE_FORWARD = 0.25f;
+
         [Header("Referências")]
         [Tooltip("Prefab do soldado (sem Rigidbody/Collider/Animator).")]
         [SerializeField] private GameObject soldierPrefab;
@@ -161,6 +164,20 @@ namespace Vanguard
             SetCount(activeCount - loss);
             if (squadDamaged != null) squadDamaged.Raise(loss);
             return loss;
+        }
+
+        /// <summary>
+        /// Posição de mundo de onde sai o tiro número <paramref name="index"/>: os soldados visíveis
+        /// atiram em rodízio. Sem soldados visíveis, devolve o centro da tropa. Zero alocação.
+        /// </summary>
+        public Vector3 GetMuzzlePosition(int index)
+        {
+            if (visibleCount <= 0) return cachedTransform.position;
+
+            Vector3 position = soldierTransforms[index % visibleCount].position;
+            position.y += MUZZLE_HEIGHT;
+            position.z += MUZZLE_FORWARD;
+            return position;
         }
 
         /// <summary>Dispara o recuo procedural (chamado ao atirar).</summary>

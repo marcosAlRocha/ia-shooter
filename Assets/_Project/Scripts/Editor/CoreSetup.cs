@@ -83,6 +83,10 @@ namespace Vanguard.EditorTools
             so.FindProperty("gameOver").objectReferenceValue = LoadEvent<GameEventSO>("GameOver");
             so.FindProperty("victory").objectReferenceValue = LoadEvent<GameEventSO>("Victory");
             so.FindProperty("squadEliminated").objectReferenceValue = LoadEvent<GameEventSO>("SquadEliminated");
+
+            // Provisório: sem menu/StageDirector ainda, a cena inicia em Playing para a tropa já atirar.
+            // O fluxo Menu -> Playing entra no Epic 5 (UI) e na Issue 3.6.
+            so.FindProperty("initialState").enumValueIndex = (int)GameState.Playing;
             so.ApplyModifiedProperties();
 
             if (Object.FindFirstObjectByType<PoolManager>() == null)

@@ -9,7 +9,7 @@ namespace Vanguard
     /// seus colisores no mesmo frame. No modo evolutivo cada projétil soma <see cref="stepPerHit"/>
     /// ao valor; ao tornar-se favorável o material muda de vermelho para azul.
     /// </summary>
-    public sealed class MathGate : MonoBehaviour
+    public sealed class MathGate : MonoBehaviour, IProjectileTarget
     {
         [Header("Operação")]
         [Tooltip("Operação aplicada ao contador da tropa.")]
@@ -70,6 +70,24 @@ namespace Vanguard
         {
             initialValue = value;
             RefreshVisual(true);
+        }
+
+        /// <summary>Só portões evolutivos ainda ativos param projéteis; os demais são atravessados.</summary>
+        public bool BlocksProjectiles => isEvolvable && !consumed;
+
+        void IProjectileTarget.ApplyProjectileDamage(float damage, Vector3 point)
+        {
+            OnProjectileHit();
+        }
+
+        private void OnEnable()
+        {
+            ProjectileTargets.Register(triggerCollider, this);
+        }
+
+        private void OnDisable()
+        {
+            ProjectileTargets.Unregister(triggerCollider);
         }
 
         private void OnTriggerEnter(Collider other)
