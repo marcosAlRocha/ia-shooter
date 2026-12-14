@@ -1,0 +1,227 @@
+\# CLAUDE.md — Contexto de Desenvolvimento \& Regras de Arquitetura
+
+
+
+\## 1. Visão Geral do Projeto
+
+\- \*\*Título Provisório:\*\* Project Vanguard
+
+\- \*\*Gênero:\*\* Vertical Crowd Shooter / Arcade Lane Defense (estilo fases de corredor do \*Last War: Survival\*, \*\*sem\*\* construção de base).
+
+\- \*\*Engine \& Stack:\*\* Unity 6 (ou 2022.3 LTS), Universal Render Pipeline (URP), C# 9+, TextMeshPro, Input System.
+
+\- \*\*Plataforma Alvo:\*\* Mobile (Android/iOS), orientação Retrato (`9:16` / `1080x1920`), alvo de \*\*60 FPS\*\* estáveis.
+
+
+
+\---
+
+
+
+\## 2. Estrutura Obrigatória de Pastas
+
+Todo arquivo gerado ou movido pelo agente deve respeitar estritamente esta hierarquia sob `Assets/\_Project/`:
+
+
+
+```text
+
+Assets/\_Project/
+
+├── Art/                # Fontes e saídas de arte
+│   ├── Blender/        # Scripts Python (bpy) que geram os modelos low-poly
+│   └── Models/         # FBX exportados (Vertex Colors)
+├── Audio/              # SFX (tiros, explosões, portões) e BGM
+
+├── Materials/          # Materiais URP (Atlas compartilhado + Shader de portões)
+
+├── Prefabs/
+
+│   ├── Core/           # Managers, Câmera, Luzes
+
+│   ├── Enemies/        # Inimigos comuns, Blindados, Bosses, Barris
+
+│   ├── Environment/    # Segmentos modulares de pista (Treadmill)
+
+│   ├── Gates/          # Portões matemáticos e caixotes de armas
+
+│   └── Squad/          # Soldado base e Projéteis
+
+├── Scenes/             # MainScene.unity (cena única com estados)
+
+├── ScriptableObjects/
+
+│   ├── Events/         # Instâncias de GameEventSO
+
+│   ├── Stages/         # Configurações de ondas (StageConfigSO)
+
+│   └── Weapons/        # Presets de armas (Rifle, Shotgun, Minigun, Rocket)
+
+├── Tests/
+│   ├── EditMode/       # Testes de lógica pura (portões, Fermat, visualCap, save, fases)
+│   └── PlayMode/       # Testes de integração e cena de stress
+└── Scripts/
+
+&#x20;   ├── Audio/          # AudioManager com pitch dinâmico
+&#x20;   ├── Editor/         # Scripts de Editor (menu Vanguard/...) que montam prefabs, SOs, layers, cena, fases e build
+
+&#x20;   ├── Core/           # GameManager, PoolManager, EventChannels, SaveSystem
+
+&#x20;   ├── Enemies/        # EnemyBase, BossController, ExplosiveBarrel, StageDirector
+
+&#x20;   ├── Gates/          # MathGate, WeaponCrate
+
+&#x20;   ├── Squad/          # SquadManager, SquadShooter, Projectile
+
+&#x20;   └── UI/             # HUDController, MainMenuUpgrades
+
+```
+
+
+
+\---
+
+
+
+\## 3. Regras Invioláveis de Performance (Mobile 60 FPS)
+
+O jogo renderiza dezenas de soldados, centenas de projéteis e hordas simultâneas. \*\*Nunca viole estas diretrizes:\*\*
+
+
+
+1\. \*\*Zero Alocação em Runtime (`Instantiate` / `Destroy` proibidos em combate):\*\*
+
+&#x20;  - Utilize exclusivamente `UnityEngine.Pool.ObjectPool<T>` através do `PoolManager` para soldados, inimigos, projéteis, textos de dano e partículas.
+
+2\. \*\*Proibido Física Individual na Multidão:\*\*
+
+&#x20;  - Soldados individuais \*\*não\*\* possuem `Rigidbody` nem `Collider`.
+
+&#x20;  - Apenas o objeto pai `SquadManager` possui um `BoxCollider` (`Is Trigger = true`) e `Rigidbody` (`Is Kinematic = true`) para detectar portões, caixotes e colisões fatais.
+
+&#x20;  - O posicionamento dos soldados é puramente matemático (Espiral de Fermat + `Vector3.Lerp`).
+
+3\. \*\*Colisão de Projéteis Otimizada:\*\*
+
+&#x20;  - Projéteis \*\*não\*\* devem usar `Rigidbody` contínuo pesado. Movimente-os via `transform.Translate` no `Update` e detecte impactos usando `Physics.RaycastNonAlloc` (entre a posição anterior e a atual do frame) ou comparação matemática de distância ao quadrado (`sqrMagnitude`).
+
+&#x20;  - Explosões (Barris e Lança-Foguetes) devem usar exclusivamente `Physics.OverlapSphereNonAlloc` com buffers pré-alocados.
+
+4\. \*\*Teto Visual da Tropa (`visualCap = 100`):\*\*
+
+&#x20;  - Se o contador matemático de soldados (`activeCount`) ultrapassar `100`, mantenha no máximo `100` modelos ativos na cena e multiplique o dano base dos disparos por `(float)activeCount / visualCap`.
+
+5\. \*\*Limpeza no `Update()`:\*\*
+
+&#x20;  - Nunca chame `GetComponent`, `FindObjectOfType`, `Camera.main` ou crie novos objetos/arrays (`new`) dentro de `Update()` ou `FixedUpdate()`. Cache todas as referências no `Awake()` ou `Start()`.
+
+6\. \*\*Batching e Materiais:\*\*
+
+&#x20;  - Todo material criado ou configurado deve ter `enableInstancing = true` (GPU Instancing).
+
+
+
+\---
+
+
+
+\## 4. Padrões de Arquitetura \& Código
+
+
+
+\### A. Comunicação Desacoplada (Event Channels)
+
+\- Não crie referências diretas entre scripts de Gameplay (`SquadManager`, `StageDirector`) e scripts de Interface (`HUDController`).
+
+\- Utilize `ScriptableObjects` para eventos (`GameEventSO`, `IntEventSO`, `FloatEventSO`) com métodos `Raise()` e `RegisterListener()` / `UnregisterListener()`.
+
+
+
+\### B. Convenções de Nomenclatura C#
+
+\- \*\*Classes e Métodos Públicos:\*\* `PascalCase` (`SquadManager`, `ApplyGateOperation`).
+
+\- \*\*Variáveis Privadas / Campos:\*\* `camelCase` (`activeCount`, `lastTouchX`).
+
+\- \*\*Constantes:\*\* `UPPER\_SNAKE\_CASE` (`MAX\_VISUAL\_SOLDIERS`).
+
+\- \*\*Campos Serializados:\*\* Prefira `\[SerializeField] private` em vez de `public` para encapsulamento, exceto em DTOs e `ScriptableObjects` de dados.
+
+
+
+\### C. Camadas de Física (Physics Layers)
+
+Respeite a matriz de colisão configurada no projeto:
+
+\- `Squad` colide apenas com: `Gates`, `Enemies`, `Obstacles`, `Pickups`.
+
+\- `Projectiles` colide apenas com: `Enemies`, `Gates` (evolutivos), `Obstacles` (barris/caixotes).
+
+\- `Enemies` colide apenas com: `Squad`, `Projectiles`.
+
+
+
+\---
+
+
+
+\## 5. Especificações das Mecânicas Principais
+
+
+
+1\. \*\*Portões Matemáticos (`MathGate`):\*\*
+
+&#x20;  - Operações: `Add (+)`, `Subtract (-)`, `Multiply (x)`, `Divide (÷)`.
+
+&#x20;  - Portões lado a lado referenciam um ao outro via `pairedGate`. Ao colidir com um, ambos desativam seus colisores no mesmo frame para evitar dupla ativação.
+
+&#x20;  - \*\*Modo Evolutivo:\*\* Se `isEvolvable == true`, cada impacto de projétil incrementa `value += stepPerHit`. Ao cruzar de `< 0` para `>= 0`, troca o material de Vermelho (`#FF3B30`) para Azul (`#00A8FF`).
+
+2\. \*\*Armas (`WeaponDataSO`):\*\*
+
+&#x20;  - `Rifle`: tiro único, cadência média.
+
+&#x20;  - `Shotgun`: 5 projéteis em cone (`±15°`), alcance curto.
+
+&#x20;  - `Minigun`: tiro único, cadência 3x maior, leve dispersão (`±3°`).
+
+&#x20;  - `RocketLauncher`: cadência lenta, projétil com dano em área (`OverlapSphereNonAlloc`).
+
+3\. \*\*Curva de Fase (`StageDirector`):\*\*
+
+&#x20;  - Duração alvo: `60s` a `90s`.
+
+&#x20;  - Ato 1 (0–25s): Portões simples e inimigos lentos.
+
+&#x20;  - Ato 2 (25–65s): Velocidade +20%, portões evolutivos, obstáculos estáticos e barris explosivos.
+
+&#x20;  - Ato 3 (65–90s): Portão multiplicador final seguido pelo `BossController` ocupando a pista (`X = -4.5` a `+4.5`).
+
+4\. \*\*Meta-Progressão e Persistência:\*\*
+
+&#x20;  - Sem construção de base.
+
+&#x20;  - Dados salvos em `Application.persistentDataPath + "/save.json"` via `JsonUtility` contendo: `currentStage`, `gold`, `startSquadLevel`, `firePowerLevel`, `goldBonusLevel`.
+
+
+
+\---
+
+
+
+\## 6. Fluxo de Trabalho para o Agente (Claude Code)
+
+Ao implementar qualquer nova feature ou issue do `BACKLOG.md`:
+
+1\. \*\*Leia os scripts existentes\*\* na pasta alvo antes de criar novos arquivos para evitar duplicação de lógica.
+
+2\. \*\*Gere código completo e compilável\*\*, incluindo cabeçalhos `using` necessários e tooltips (`\[Tooltip("...")]`) nos campos configuráveis no Inspector.
+
+3\. \*\*Sempre crie ou atualize os `ScriptableObjects` correspondentes\*\* quando adicionar novas armas, eventos ou configurações de fase.
+
+4\. \*\*Valide mentalmente a alocação de memória:\*\* garanta que nenhum código executado por frame gere lixo para o Garbage Collector (GC Alloc = 0 B).
+
+5\. \*\*Decisões de projeto (ver `BACKLOG.md`):\*\* Unity 6; entregável é APK Android com 30 fases data-driven (`StageConfigSO` + `StageCatalogSO`); o usuário não opera o Editor Unity, então tudo que seria manual (prefabs, SOs, layers, cena, build) deve ser feito por scripts em `Scripts/Editor/` expostos em menus `Vanguard/...`, idempotentes; soldados sem `Animator`/`SkinnedMeshRenderer` (animação procedural); modelos gerados via Blender (`Art/Blender`) com Vertex Colors; aparelho de referência: Redmi Note Pro 5G.
+
+6\. \*\*Regras de jogo fechadas:\*\* divisão arredonda para baixo com mínimo 1 (se `activeCount > 0`); teto de 9999 soldados; `activeCount == 0` → GameOver.
+

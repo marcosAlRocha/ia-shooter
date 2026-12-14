@@ -1,0 +1,92 @@
+
+GDD & ROTEIRO DE DIREÇÃO: IA-SHOOTER
+
+
+1. Visão Geral do Projeto
+
+• Gênero: Vertical Crowd Shooter / Arcade Lane Defense.
+• Proposta Central: Foco 100% na ação frenética de corredor vertical, eliminando menus complexos, construção de bases e tempos de espera. O jogador lidera um esquadrão que avança ou segura posição em uma rodovia pós-apocalíptica, tomando decisões matemáticas rápidas sob pressão.
+• Plataforma Alvo: Mobile (Android/iOS) em orientação retrato (9:16), 60 FPS cravados.
+• Loop Principal: Iniciar fase → Desviar de obstáculos e escolher portões → Destruir hordas e barris → Derrotar o Chefe da onda → Melhorar atributos básicos com moedas e avançar de fase.
+
+2. Roteiro e Progressão das Fases (Estrutura de 90 Segundos)
+
+Cada fase dura entre 60 e 90 segundos e segue uma curva de tensão dividida em três atos:
+• Ato 1: Aquecimento e Escolha (0s – 25s)
+	• O jogador começa com 1 soldado e arma básica.
+	• Surgem os primeiros portões simples (+5 vs +10) e pequenas hordas de inimigos lentos (Zumbis Comuns) para ensinar o movimento lateral.
+	• Aparecem Barris Explosivos no meio das hordas para recompensar a mira precisa.
+• Ato 2: Pressão e Risco/Recompensa (25s – 65s)
+	• A velocidade de avanço da pista (ou descida dos inimigos) aumenta em 20%.
+	• Surgem Portões Evolutivos (começam vermelhos em -15 e ficam azuis em +20 conforme recebem tiros) ao lado de portões seguros (x2). O jogador precisa decidir se foca fogo no portão ou nos inimigos.
+	• Introdução de inimigos blindados (exigem foco de fogo) e obstáculos físicos na pista (bloqueios de concreto que esmagam parte da tropa se não forem desviados).
+• Ato 3: Clímax e Chefe de Onda (65s – 90s)
+	• Último par de portões multiplicadores (x2 ou x3) antes da linha de chegada.
+	• Um Chefe Gigante (ex: Tanque Mutante ou Colosso) bloqueia toda a largura da pista com uma barra de vida numérica alta.
+	• Condição de Vitória: Zerar a vida do Chefe antes que ele encoste na linha frontal do esquadrão.
+
+3. Mecânicas Detalhadas (Especificação para Código)
+
+
+A. Controle e Câmera
+
+• Câmera: Perspectiva inclinada de cima para baixo (Top-Down Angled), ângulo X em 50°, FOV 45, acompanhando apenas o eixo Z (ou fixa caso a pista se mova sob os pés da tropa — treadmill effect).
+• Input: Deslize horizontal (Touch/Mouse Drag) com resposta imediata (sem inércia pesada) e limite rígido nas bordas da pista (X = -4.5 a +4.5).
+
+B. Sistema de Combate e Armas
+
+• Disparo Automático: O esquadrão atira continuamente para frente (Vector3.forward) enquanto houver inimigos ou portões no alcance (Range = 25m).
+• Upgrades Temporários na Fase (Drops): Além de soldados, destruir caixotes especiais altera a arma de toda a tropa durante a fase:
+	• Rifle Padrão: Cadência média, tiro único.
+	• Escopeta (Shotgun): Disparo em cone curto, alto dano contra multidões próximas.
+	• Metralhadora Giratória (Minigun): Cadência altíssima, ideal para evoluir portões vermelhos rapidamente.
+	• Lança-Foguetes: Projéteis lentos com dano em área (Splash Damage).
+
+C. Meta-Progressão Enxuta (Tela Inicial)
+
+Sem construção de base. Na tela inicial, o jogador vê apenas seu esquadrão parado na estrada, o botão "JOGAR" e 3 botões de melhoria permanente comprados com ouro ganho nas fases:
+1. Tropa Inicial: Aumenta o número de soldados com que você começa a fase (+1 por nível).
+2. Poder de Fogo: Aumenta o dano base de cada projétil (+5% por nível).
+3. Ganhos de Ouro: Aumenta a quantidade de moedas derrubadas pelos inimigos.
+
+4. Pipeline de Assets (Texturas, Modelos 3D e Áudio)
+
+Para manter o projeto leve e viabilizar a execução rápida pela equipe, todos os assets devem seguir o padrão Stylized Low-Poly (sem texturas fotorrealistas pesadas, usando paletas de cores sólidas e Vertex Colors).
+
+Modelos 3D e Texturas
+
+• Kenney.nl (CC0 - Gratuito/Comercial):
+	• Pack: Blocky Characters ou Mini Characters 1 (para soldados e zumbis com baixíssima contagem de polígonos).
+	• Pack: Blaster Kit (armas estilizadas prontas para acoplar nas mãos dos personagens).
+	• Pack: City Kit (Roads) (segmentos modulares de asfalto, barreiras de trânsito e cones para a pista).
+• Mixamo (Adobe - Gratuito):
+	• Animações essenciais compartilhadas via Avatar genérico: Run_Forward_Shooting, Idle_Aiming, Zombie_Run e Death_Fall.
+• Texturas e Shaders (Unity URP):
+	• Use uma única Textura Atlas (Paleta de Cores 256x256px) para todos os modelos do jogo. Isso permite que soldados, inimigos, barris e cenário compartilhem 1 único Material, maximizando o SRP Batcher e o GPU Instancing da Unity.
+	• Para os portões matemáticos: Shader transparente simples (Universal Render Pipeline/Unlit com canal Alpha) em azul (#00A8FF) para positivo e vermelho (#FF3B30) para negativo.
+
+Efeitos Sonoros (SFX) e Trilha
+
+• Kenney Audio Packs (CC0):
+	• Sci-Fi Sounds e Impact Sounds (ótimos para feedback tátil de tiros, impacto de balas em portões e explosão de barris).
+• Freesound.org / Pixabay Audio (Royalty-Free):
+	• Tiros: Sons curtos e secos (punchy) com leve variação aleatória de pitch (0.95 a 1.05) a cada disparo para não causar fadiga auditiva quando 50 soldados atiram juntos.
+	• Portão Positivo: Som ascendente tipo arcade chime ou power-up.
+	• Portão Negativo / Dano: Som grave de impacto ou alarme curto.
+	• Trilha Sonora: Batida eletrônica/industrial de andamento rápido (130–140 BPM), sem vocais, em loop contínuo durante a fase.
+
+5. Diretrizes de Arquitetura para o Claude Code
+
+Para que a equipe extraia o máximo do Claude Code no terminal sem gerar código desorganizado ou acoplado, crie um arquivo CLAUDE.md na raiz do repositório Unity com estas regras:
+1. Stack Técnica: Unity 6 (ou 2022.3 LTS), Universal Render Pipeline (URP), C# moderno, TextMeshPro.
+2. Arquitetura Orientada a Eventos: Usar ScriptableObjects como canais de eventos (GameEventSO) para comunicar mudanças de estado (ex: OnSquadCountChanged, OnStageCompleted, OnWeaponUpgraded) sem criar referências circulares entre UI e Gameplay.
+3. Padrão de Pastas Estrito:
+	• Assets/_Project/Scripts/Core (Pooling, Event Channels, GameManager)
+	• Assets/_Project/Scripts/Squad (Movimento, Formação, Armas)
+	• Assets/_Project/Scripts/Enemies (Hordas, Boss, Spawner)
+	• Assets/_Project/Scripts/Gates (Lógica matemática e evolução)
+	• Assets/_Project/Scripts/UI (HUD, Upgrades da tela inicial)
+4. Regras de Performance (Invioláveis):
+	• Proibido o uso de Instantiate ou Destroy em runtime (usar apenas UnityEngine.Pool.ObjectPool<T>).
+	• Proibido o uso de FindObjectOfType ou GetComponent dentro de Update().
+	• Toda colisão de projétil deve usar Physics.OverlapSphereNonAlloc ou checagem matemática por distância (sqrMagnitude).
