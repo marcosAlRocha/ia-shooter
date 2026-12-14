@@ -1,51 +1,47 @@
 using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Vanguard.Tests
 {
     /// <summary>
-    /// Roda a MainScene real (cabeamento feito pelos menus Vanguard/Setup) e confere que a fase 1 anda sozinha.
-    /// Qualquer erro no Console durante a execução reprova o teste.
+    /// Roda a MainScene real (cabeamento feito pelos menus Vanguard/Setup) a partir do menu, apertando JOGAR,
+    /// e confere que a fase 1 anda sozinha. Qualquer erro no Console durante a execução reprova o teste.
     /// </summary>
-    public class MainSceneSmokeTests
+    public class MainSceneSmokeTests : SceneTestBase
     {
-        private const string SCENE = "MainScene";
-
-        [UnityTearDown]
-        public IEnumerator TearDown()
-        {
-            Time.timeScale = 1f;
-
-            // Descarrega a cena: os singletons dela (PoolManager, GameManager, tropa...) não podem vazar para os outros testes.
-            Scene scene = SceneManager.GetSceneByName(SCENE);
-            if (scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
-
-            WorldScroll.Speed = 0f;
-        }
-
         [UnityTest]
-        public IEnumerator Stage1_RunsOnItsOwn_InTheRealScene()
+        public IEnumerator Scene_StartsInTheMenu_WithEverythingWired()
         {
-            yield return SceneManager.LoadSceneAsync(SCENE, LoadSceneMode.Additive);
-            yield return null;
-            yield return null;
-
-            StageDirector director = StageDirector.Instance;
-            Assert.NotNull(director, "StageDirector ausente na cena.");
+            Assert.NotNull(StageDirector.Instance, "StageDirector ausente na cena.");
+            Assert.NotNull(StageFlowController.Instance, "StageFlowController ausente na cena.");
+            Assert.NotNull(PlayerProgress.Instance, "PlayerProgress ausente na cena.");
             Assert.NotNull(SquadManager.Instance, "Tropa ausente na cena.");
             Assert.NotNull(SquadShooter.Instance, "Atirador ausente na tropa.");
             Assert.NotNull(DragInput.Instance);
-            Assert.NotNull(GoldManager.Instance, "GoldManager ausente na cena.");
-            Assert.AreEqual(0, GoldManager.Instance.RunGold, "A partida começa com 0 de ouro.");
             Assert.NotNull(GameManager.Instance);
+            Assert.NotNull(GoldManager.Instance, "GoldManager ausente na cena.");
 
+            Assert.AreEqual(GameState.Menu, GameManager.Instance.State);
+            Assert.IsFalse(StageDirector.Instance.IsRunning, "A fase só começa quando o jogador aperta JOGAR.");
+            Assert.AreEqual(0, WorldScroll.Speed);
+            Assert.AreEqual(SquadManager.Instance.StartCount, SquadManager.Instance.ActiveCount, "Esquadrão parado no menu.");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Stage1_RunsOnItsOwn_AfterPressingPlay()
+        {
+            Click("PlayButton");
+            yield return null;
+
+            StageDirector director = StageDirector.Instance;
             Assert.IsTrue(director.IsRunning);
             Assert.AreEqual(1, director.CurrentStage.stageNumber);
             Assert.AreEqual(GameState.Playing, GameManager.Instance.State);
             Assert.AreEqual(director.CurrentStage.baseScrollSpeed, WorldScroll.Speed, 1e-4f, "Ato 1");
+            Assert.AreEqual(0, GoldManager.Instance.RunGold, "A partida começa com 0 de ouro.");
 
             Time.timeScale = 5f;
             float deadline = Time.realtimeSinceStartup + 6f;

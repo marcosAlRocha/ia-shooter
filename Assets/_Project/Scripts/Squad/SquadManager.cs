@@ -74,6 +74,9 @@ namespace Vanguard
 
         public int ActiveCount => activeCount;
 
+        /// <summary>Tamanho inicial da tropa a cada fase.</summary>
+        public int StartCount => startCount;
+
         public int VisibleCount => visibleCount;
 
         /// <summary>Multiplicador de dano dos disparos (1 até 100 soldados; acima, activeCount/100).</summary>
@@ -141,6 +144,18 @@ namespace Vanguard
 
             // activeCount == 0 -> GameOver (CLAUDE.md §6). Só dispara na transição, não no estado inicial.
             if (previous > 0 && activeCount == 0 && squadEliminated != null) squadEliminated.Raise();
+        }
+
+        /// <summary>
+        /// Esvazia a tropa em silêncio (reinício de fase): devolve os soldados ao pool sem disparar
+        /// SquadEliminated. Depois chame <see cref="SetCount"/> com o tamanho inicial.
+        /// </summary>
+        public void ResetSquad()
+        {
+            SyncVisibleSoldiers(0);
+            activeCount = 0;
+            initialized = false;
+            recoil = 0f;
         }
 
         /// <summary>Remove até <paramref name="soldiers"/> soldados e publica o dano efetivo.</summary>

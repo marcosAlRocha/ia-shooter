@@ -48,6 +48,12 @@ namespace Vanguard
             pressAction.canceled += OnPressCanceled;
         }
 
+        /// <summary>Recentraliza a tropa (reinício de fase).</summary>
+        public void ResetPosition()
+        {
+            TargetX = Mathf.Clamp(startX, -laneLimitX, laneLimitX);
+        }
+
         private void OnEnable()
         {
             if (pressAction == null) return;

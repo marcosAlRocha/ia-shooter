@@ -105,7 +105,16 @@ namespace Vanguard
 
         private void OnVictory()
         {
-            if (victoryBonusPaid || config == null) return;
+            ApplyVictoryBonus();
+        }
+
+        /// <summary>
+        /// Paga o bônus de vitória (uma única vez por partida) e devolve o valor pago. O fluxo de fim de fase
+        /// chama isto antes de ler <see cref="RunGold"/>, sem depender da ordem dos listeners de Victory.
+        /// </summary>
+        public int ApplyVictoryBonus()
+        {
+            if (victoryBonusPaid || config == null) return LastVictoryBonus;
             victoryBonusPaid = true;
 
             StageDirector director = StageDirector.Instance;
@@ -115,6 +124,7 @@ namespace Vanguard
 
             int baseBonus = GoldRules.VictoryBonus(number, config.victoryBonusBase, config.victoryBonusPerStage);
             LastVictoryBonus = Collect(Mathf.RoundToInt(baseBonus * stageGold));
+            return LastVictoryBonus;
         }
     }
 }

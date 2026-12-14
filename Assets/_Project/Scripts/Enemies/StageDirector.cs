@@ -40,6 +40,9 @@ namespace Vanguard
         [Tooltip("Progresso normalizado (0..1) até o boss aparecer, para o HUD.")]
         [SerializeField] private FloatEventSO stageProgress;
 
+        [Tooltip("Número da fase (1 = primeira) ao iniciar, para HUD e menu.")]
+        [SerializeField] private IntEventSO stageNumberChanged;
+
         private PoolManager poolManager;
         private StageConfigSO current;
         private float elapsed;
@@ -115,7 +118,15 @@ namespace Vanguard
             GameManager manager = GameManager.Instance;
             if (manager != null) manager.SetState(GameState.Playing);
 
+            if (stageNumberChanged != null) stageNumberChanged.Raise(stage.stageNumber);
             if (stageStarted != null) stageStarted.Raise();
+        }
+
+        /// <summary>Para a fase em andamento e a rolagem do mundo (volta ao menu).</summary>
+        public void Stop()
+        {
+            running = false;
+            WorldScroll.Speed = 0f;
         }
 
         private void Update()

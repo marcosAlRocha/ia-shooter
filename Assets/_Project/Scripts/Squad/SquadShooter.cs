@@ -28,6 +28,7 @@ namespace Vanguard
         [SerializeField] private List<WeaponDataSO> availableWeapons = new List<WeaponDataSO>();
 
         private PoolManager poolManager;
+        private WeaponDataSO initialWeapon;
         private float cooldown;
         private int muzzleIndex;
 
@@ -58,6 +59,7 @@ namespace Vanguard
                 return;
             }
 
+            initialWeapon = weapon;
             RegisterPool(weapon);
             for (int i = 0; i < availableWeapons.Count; i++) RegisterPool(availableWeapons[i]);
         }
@@ -83,6 +85,13 @@ namespace Vanguard
             weapon = newWeapon;
             cooldown = 0f;
             if (poolManager != null) RegisterPool(newWeapon);
+        }
+
+        /// <summary>Volta à arma inicial (a arma de um caixote vale só até o fim da fase).</summary>
+        public void ResetWeapon()
+        {
+            if (initialWeapon != null) weapon = initialWeapon;
+            cooldown = 0f;
         }
 
         private void Update()

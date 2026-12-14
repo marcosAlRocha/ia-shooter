@@ -105,6 +105,43 @@ namespace Vanguard.EditorTools
             return asset;
         }
 
+        private static void InstallFlow(GameObject managers)
+        {
+            StageCatalogSO catalog = Asset<StageCatalogSO>(CATALOG_PATH);
+
+            PlayerProgress progress = Object.FindFirstObjectByType<PlayerProgress>();
+            if (progress == null)
+            {
+                GameObject go = new GameObject("PlayerProgress");
+                go.transform.SetParent(managers.transform, false);
+                progress = go.AddComponent<PlayerProgress>();
+            }
+
+            SerializedObject progressSo = new SerializedObject(progress);
+            progressSo.FindProperty("catalog").objectReferenceValue = catalog;
+            progressSo.ApplyModifiedPropertiesWithoutUndo();
+
+            StageFlowController flow = Object.FindFirstObjectByType<StageFlowController>();
+            if (flow == null)
+            {
+                GameObject go = new GameObject("StageFlowController");
+                go.transform.SetParent(managers.transform, false);
+                flow = go.AddComponent<StageFlowController>();
+            }
+
+            SerializedObject flowSo = new SerializedObject(flow);
+            flowSo.FindProperty("catalog").objectReferenceValue = catalog;
+            flowSo.FindProperty("victory").objectReferenceValue = Asset<GameEventSO>(EVENTS + "Victory.asset");
+            flowSo.FindProperty("gameOver").objectReferenceValue = Asset<GameEventSO>(EVENTS + "GameOver.asset");
+            flowSo.FindProperty("requestPlay").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestPlay.asset");
+            flowSo.FindProperty("requestNextStage").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestNextStage.asset");
+            flowSo.FindProperty("requestRetry").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestRetry.asset");
+            flowSo.FindProperty("requestMenu").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestMenu.asset");
+            flowSo.FindProperty("stageResult").objectReferenceValue = Asset<StageResultEventSO>(EVENTS + "StageResult.asset");
+            flowSo.FindProperty("stageNumberChanged").objectReferenceValue = Asset<IntEventSO>(EVENTS + "StageNumberChanged.asset");
+            flowSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static T Asset<T>(string path) where T : Object
         {
             return AssetDatabase.LoadAssetAtPath<T>(path);
@@ -137,7 +174,7 @@ namespace Vanguard.EditorTools
             SerializedObject so = new SerializedObject(director);
             so.FindProperty("catalog").objectReferenceValue = Asset<StageCatalogSO>(CATALOG_PATH);
             so.FindProperty("startStageIndex").intValue = 0;
-            so.FindProperty("autoStart").boolValue = true;
+            so.FindProperty("autoStart").boolValue = false; // o menu e o StageFlowController iniciam a fase
             so.FindProperty("gatePrefab").objectReferenceValue = Asset<GameObject>("Assets/_Project/Prefabs/Gates/MathGate.prefab");
             so.FindProperty("enemyPrefab").objectReferenceValue = Asset<GameObject>(EnemySetup.COMMON_PREFAB_PATH);
             so.FindProperty("armoredPrefab").objectReferenceValue = Asset<GameObject>(EnemySetup.ARMORED_PREFAB_PATH);
@@ -147,7 +184,10 @@ namespace Vanguard.EditorTools
             so.FindProperty("bossPrefab").objectReferenceValue = Asset<GameObject>(BossSetup.BOSS_PREFAB_PATH);
             so.FindProperty("stageStarted").objectReferenceValue = Asset<GameEventSO>(EVENTS + "StageStarted.asset");
             so.FindProperty("stageProgress").objectReferenceValue = Asset<FloatEventSO>(EVENTS + "StageProgress.asset");
+            so.FindProperty("stageNumberChanged").objectReferenceValue = Asset<IntEventSO>(EVENTS + "StageNumberChanged.asset");
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            InstallFlow(managers);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
