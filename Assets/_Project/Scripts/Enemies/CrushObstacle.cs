@@ -6,7 +6,7 @@ namespace Vanguard
     /// <summary>
     /// Obstáculo de concreto: se a tropa não desviar, esmaga uma fração dela (uma única vez).
     /// </summary>
-    public sealed class CrushObstacle : MonoBehaviour
+    public sealed class CrushObstacle : MonoBehaviour, IProjectileTarget
     {
         [Tooltip("Dados do obstáculo (fração esmagada).")]
         [SerializeField] private ObstacleDataSO data;
@@ -24,6 +24,23 @@ namespace Vanguard
         {
             get => data;
             set => data = value;
+        }
+
+        /// <summary>O concreto absorve projéteis sem sofrer dano.</summary>
+        public bool BlocksProjectiles => true;
+
+        public void ApplyProjectileDamage(float damage, Vector3 point)
+        {
+        }
+
+        private void OnEnable()
+        {
+            ProjectileTargets.Register(triggerCollider, this);
+        }
+
+        private void OnDisable()
+        {
+            ProjectileTargets.Unregister(triggerCollider);
         }
 
         private void OnTriggerEnter(Collider other)

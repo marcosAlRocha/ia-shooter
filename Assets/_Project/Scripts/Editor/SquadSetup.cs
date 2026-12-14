@@ -143,6 +143,8 @@ namespace Vanguard.EditorTools
                 AssetDatabase.LoadAssetAtPath<GameEventSO>("Assets/_Project/ScriptableObjects/Events/SquadEliminated.asset");
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            WeaponSetup.ConfigureShooter(squad);
+
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(squad, SQUAD_PREFAB_PATH);
             Object.DestroyImmediate(squad);
             return prefab;

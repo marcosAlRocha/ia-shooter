@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b5b2546b1c37d34b8370d95e8e29f1e, type: 3}
+  m_Name: RocketLauncher
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.WeaponDataSO
+  displayName: Rocket Launcher
+  fireRate: 0.8
+  damage: 40
+  projectileCount: 1
+  spreadAngle: 0
+  spreadMode: 0
+  projectileSpeed: 18
+  range: 25
+  splashRadius: 3
+  projectilePrefab: {fileID: 4970303147088261586, guid: 7d47e430cbc8af3489c9e071c96d640a, type: 3}
+  poolSize: 8

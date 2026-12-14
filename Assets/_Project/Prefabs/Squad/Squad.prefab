@@ -195,6 +195,7 @@ GameObject:
   - component: {fileID: 4495741369373757347}
   - component: {fileID: 8612974926658049356}
   - component: {fileID: 7787282673762960995}
+  - component: {fileID: 4407369372978961130}
   m_Layer: 8
   m_Name: Squad
   m_TagString: Untagged
@@ -291,3 +292,23 @@ MonoBehaviour:
   bobFrequency: 9
   recoilDistance: 0.18
   recoilRecovery: 10
+--- !u!114 &4407369372978961130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8297735790019684587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d263689b470a4499e6a1f9fc870794, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.SquadShooter
+  squad: {fileID: 7787282673762960995}
+  weapon: {fileID: 11400000, guid: 3660a13969a9df54eb1f5e7f98bf5caa, type: 2}
+  defaultProjectilePrefab: {fileID: 6372560643062695857, guid: 22523d5e5d79c64488c8c360532552bf, type: 3}
+  availableWeapons:
+  - {fileID: 11400000, guid: 3660a13969a9df54eb1f5e7f98bf5caa, type: 2}
+  - {fileID: 11400000, guid: de5361f9767d4a74981e491f01bbce18, type: 2}
+  - {fileID: 11400000, guid: 8e93847d070ab1c4e9de8718103ffa8b, type: 2}
+  - {fileID: 11400000, guid: 201e9799aac488a44b96d6650d112f88, type: 2}

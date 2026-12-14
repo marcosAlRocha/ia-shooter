@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Vanguard
+{
+    /// <summary>
+    /// Disparo automático da tropa, sempre para frente (+Z), sem mira. A cadência depende só da arma;
+    /// o tamanho da tropa multiplica o dano (activeCount / 100 acima de 100 soldados).
+    /// Os projéteis saem dos soldados visíveis em rodízio.
+    /// </summary>
+    public sealed class SquadShooter : MonoBehaviour
+    {
+        private const int MAX_SHOTS_PER_FRAME = 8;
+        private const int MAX_POOLED_PROJECTILES = 300;
+
+        [Header("Referências")]
+        [Tooltip("Tropa que atira. Vazio = busca no mesmo GameObject.")]
+        [SerializeField] private SquadManager squad;
+
+        [Header("Armas")]
+        [Tooltip("Arma ativa ao iniciar.")]
+        [SerializeField] private WeaponDataSO weapon;
+
+        [Tooltip("Projétil usado por armas sem prefab próprio.")]
+        [SerializeField] private GameObject defaultProjectilePrefab;
+
+        [Tooltip("Armas que podem ser equipadas na fase. Os pools de projéteis são criados no Start.")]
+        [SerializeField] private List<WeaponDataSO> availableWeapons = new List<WeaponDataSO>();
+
+        private PoolManager poolManager;
+        private float cooldown;
+        private int muzzleIndex;
+
+        public static SquadShooter Instance { get; private set; }
+
+        public WeaponDataSO Weapon => weapon;
+
+        /// <summary>Projéteis disparados desde que o atirador iniciou (diagnóstico e testes).</summary>
+        public int ShotsFired { get; private set; }
+
+        /// <summary>Dano de um projétil com a tropa atual.</summary>
+        public float CurrentProjectileDamage =>
+            weapon == null || squad == null ? 0f : weapon.damage * squad.DamageMultiplier;
+
+        private void Awake()
+        {
+            Instance = this;
+            if (squad == null) squad = GetComponent<SquadManager>();
+        }
+
+        private void Start()
+        {
+            poolManager = PoolManager.Instance;
+            if (poolManager == null)
+            {
+                Debug.LogError("[SquadShooter] PoolManager ausente na cena.");
+                enabled = false;
+                return;
+            }
+
+            RegisterPool(weapon);
+            for (int i = 0; i < availableWeapons.Count; i++) RegisterPool(availableWeapons[i]);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        /// <summary>Injeta dependências antes do Start (testes e montagem por código).</summary>
+        public void Configure(SquadManager squadManager, WeaponDataSO startWeapon, GameObject projectilePrefab)
+        {
+            squad = squadManager;
+            weapon = startWeapon;
+            defaultProjectilePrefab = projectilePrefab;
+        }
+
+        /// <summary>Troca a arma da tropa (caixote de arma). Registra o pool se ainda não existir.</summary>
+        public void SetWeapon(WeaponDataSO newWeapon)
+        {
+            if (newWeapon == null) return;
+
+            weapon = newWeapon;
+            cooldown = 0f;
+            if (poolManager != null) RegisterPool(newWeapon);
+        }
+
+        private void Update()
+        {
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>Passo de simulação por frame. Zero alocação.</summary>
+        public void Tick(float deltaTime)
+        {
+            if (weapon == null || squad == null || poolManager == null) return;
+
+            if (!CanFire())
+            {
+                cooldown = 0f; // o primeiro tiro sai imediatamente quando o combate começa
+                return;
+            }
+
+            cooldown -= deltaTime;
+
+            int safety = 0;
+            while (cooldown <= 0f && safety++ < MAX_SHOTS_PER_FRAME)
+            {
+                Fire();
+                cooldown += weapon.FireInterval;
+            }
+
+            if (cooldown < 0f) cooldown = 0f;
+        }
+
+        private bool CanFire()
+        {
+            if (squad.ActiveCount <= 0) return false;
+
+            GameManager manager = GameManager.Instance;
+            if (manager == null) return true;
+            return manager.State == GameState.Playing || manager.State == GameState.BossFight;
+        }
+
+        private void Fire()
+        {
+            GameObject prefab = PrefabFor(weapon);
+            float damage = weapon.damage * squad.DamageMultiplier;
+            int count = weapon.projectileCount;
+
+            squad.TriggerRecoil();
+
+            for (int i = 0; i < count; i++)
+            {
+                float angle = weapon.GetAngle(i, count) * Mathf.Deg2Rad;
+                Vector3 direction = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+                Vector3 origin = squad.GetMuzzlePosition(muzzleIndex++);
+
+                GameObject instance = poolManager.Get(prefab, origin, Quaternion.identity);
+                if (Projectile.TryGet(instance, out Projectile projectile))
+                {
+                    projectile.Launch(direction, damage, weapon.projectileSpeed, weapon.range, weapon.splashRadius);
+                    ShotsFired++;
+                }
+                else
+                {
+                    poolManager.Release(instance);
+                }
+            }
+
+            if (muzzleIndex > 100000) muzzleIndex = 0;
+        }
+
+        private GameObject PrefabFor(WeaponDataSO data)
+        {
+            return data.projectilePrefab != null ? data.projectilePrefab : defaultProjectilePrefab;
+        }
+
+        private void RegisterPool(WeaponDataSO data)
+        {
+            if (data == null) return;
+
+            GameObject prefab = PrefabFor(data);
+            if (prefab == null) return;
+
+            poolManager.Register(prefab, data.poolSize, MAX_POOLED_PROJECTILES);
+        }
+    }
+}
