@@ -133,5 +133,67 @@ namespace Vanguard.Tests
             data.squadDamage = squadDamage;
             return Track(data);
         }
+
+        /// <summary>Protótipo inativo de portão (trigger na layer Gates).</summary>
+        protected GameObject CreateGatePrefab()
+        {
+            GameObject go = Track(new GameObject("GatePrefabTest"));
+            go.layer = LayerMask.NameToLayer(ProjectLayers.GATES);
+            BoxCollider box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(4f, 2f, 1f);
+
+            go.SetActive(false);
+            go.AddComponent<LaneMover>();
+            MathGate gate = go.AddComponent<MathGate>();
+            SetField(gate, "triggerCollider", box);
+            return go;
+        }
+
+        protected GameObject CreateConcretePrefab()
+        {
+            GameObject go = Track(new GameObject("ConcretePrefabTest"));
+            go.layer = LayerMask.NameToLayer(ProjectLayers.OBSTACLES);
+            BoxCollider box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(3f, 1.5f, 1.5f);
+
+            go.SetActive(false);
+            go.AddComponent<LaneMover>();
+            CrushObstacle obstacle = go.AddComponent<CrushObstacle>();
+            obstacle.Data = Track(ScriptableObject.CreateInstance<ObstacleDataSO>());
+            SetField(obstacle, "triggerCollider", box);
+            return go;
+        }
+
+        protected GameObject CreateCratePrefab()
+        {
+            GameObject go = Track(new GameObject("CratePrefabTest"));
+            go.layer = LayerMask.NameToLayer(ProjectLayers.OBSTACLES);
+            BoxCollider box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(1.6f, 1.2f, 1.6f);
+
+            go.SetActive(false);
+            go.AddComponent<LaneMover>();
+            WeaponCrate crate = go.AddComponent<WeaponCrate>();
+            SetField(crate, "triggerCollider", box);
+            return go;
+        }
+
+        protected GameObject CreateBossPrefab(BossDataSO data)
+        {
+            GameObject go = Track(new GameObject("BossPrefabTest"));
+            go.layer = LayerMask.NameToLayer(ProjectLayers.ENEMIES);
+            BoxCollider box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(BossController.LANE_HALF_WIDTH * 2f, 2.5f, 2f);
+
+            go.SetActive(false);
+            BossController boss = go.AddComponent<BossController>();
+            boss.Data = data;
+            SetField(boss, "triggerCollider", box);
+            return go;
+        }
     }
 }

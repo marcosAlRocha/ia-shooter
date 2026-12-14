@@ -1,0 +1,277 @@
+using UnityEngine;
+
+namespace Vanguard
+{
+    /// <summary>
+    /// Interpreta um <see cref="StageConfigSO"/>: avança o relógio da fase, controla a rolagem do mundo
+    /// (+20% a partir do Ato 2) e cria, a partir do pool, os itens de cada evento no instante marcado.
+    /// Não contém regra de fase: tudo vem do asset. Zero alocação por frame.
+    /// </summary>
+    public sealed class StageDirector : MonoBehaviour
+    {
+        /// <summary>Z em que os itens aparecem, na frente da tropa (que fica em Z = 0).</summary>
+        public const float SPAWN_Z = 40f;
+
+        private const float BOSS_SPAWN_Z = 30f;
+
+        [Header("Fases")]
+        [Tooltip("Catálogo ordenado das fases.")]
+        [SerializeField] private StageCatalogSO catalog;
+
+        [Tooltip("Índice da fase a iniciar (0 = fase 1). O save passará a definir isso (Epic 5).")]
+        [SerializeField] private int startStageIndex;
+
+        [Tooltip("Inicia a fase sozinho no Start. Provisório até existir o menu (Epic 5).")]
+        [SerializeField] private bool autoStart = true;
+
+        [Header("Prefabs (todos criados a partir do PoolManager)")]
+        [SerializeField] private GameObject gatePrefab;
+        [SerializeField] private GameObject enemyPrefab;
+        [SerializeField] private GameObject armoredPrefab;
+        [SerializeField] private GameObject barrelPrefab;
+        [SerializeField] private GameObject concretePrefab;
+        [SerializeField] private GameObject cratePrefab;
+        [SerializeField] private GameObject bossPrefab;
+
+        [Header("Eventos publicados")]
+        [Tooltip("Disparado ao iniciar a fase.")]
+        [SerializeField] private GameEventSO stageStarted;
+
+        [Tooltip("Progresso normalizado (0..1) até o boss aparecer, para o HUD.")]
+        [SerializeField] private FloatEventSO stageProgress;
+
+        private PoolManager poolManager;
+        private StageConfigSO current;
+        private float elapsed;
+        private float bossTime;
+        private int nextEvent;
+        private bool running;
+        private bool bossSpawned;
+
+        public static StageDirector Instance { get; private set; }
+
+        public StageConfigSO CurrentStage => current;
+
+        public float Elapsed => elapsed;
+
+        public bool IsRunning => running;
+
+        public bool BossHasSpawned => bossSpawned;
+
+        public int NextEventIndex => nextEvent;
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        private void Start()
+        {
+            poolManager = PoolManager.Instance;
+            if (poolManager == null)
+            {
+                Debug.LogError("[StageDirector] PoolManager ausente na cena.");
+                enabled = false;
+                return;
+            }
+
+            RegisterPools();
+            if (autoStart && catalog != null) BeginStage(catalog.Get(startStageIndex));
+        }
+
+        /// <summary>Injeta dependências antes do Start (testes e montagem por código).</summary>
+        public void Configure(GameObject gate, GameObject enemy, GameObject armored, GameObject barrel,
+            GameObject concrete, GameObject crate, GameObject boss)
+        {
+            gatePrefab = gate;
+            enemyPrefab = enemy;
+            armoredPrefab = armored;
+            barrelPrefab = barrel;
+            concretePrefab = concrete;
+            cratePrefab = crate;
+            bossPrefab = boss;
+            autoStart = false;
+        }
+
+        /// <summary>Inicia uma fase: zera o relógio, define a rolagem do Ato 1 e entra em Playing.</summary>
+        public void BeginStage(StageConfigSO stage)
+        {
+            if (stage == null) return;
+            if (poolManager == null) poolManager = PoolManager.Instance;
+
+            current = stage;
+            elapsed = 0f;
+            nextEvent = 0;
+            bossSpawned = false;
+            bossTime = Mathf.Max(0.1f, stage.BossTime);
+            running = true;
+            WorldScroll.Speed = StageTimeline.ScrollSpeedAt(stage, 0f);
+
+            GameManager manager = GameManager.Instance;
+            if (manager != null) manager.SetState(GameState.Playing);
+
+            if (stageStarted != null) stageStarted.Raise();
+        }
+
+        private void Update()
+        {
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>Passo de simulação por frame. Zero alocação.</summary>
+        public void Tick(float deltaTime)
+        {
+            if (!running || current == null) return;
+
+            GameManager manager = GameManager.Instance;
+            if (manager != null && manager.State != GameState.Playing && manager.State != GameState.BossFight)
+            {
+                WorldScroll.Speed = 0f; // vitória ou derrota: o mundo para
+                running = false;
+                return;
+            }
+
+            elapsed += deltaTime;
+
+            if (!bossSpawned) WorldScroll.Speed = StageTimeline.ScrollSpeedAt(current, elapsed);
+
+            while (nextEvent < current.events.Count && current.events[nextEvent].time <= elapsed)
+            {
+                SpawnEvent(current.events[nextEvent]);
+                nextEvent++;
+            }
+
+            if (stageProgress != null && !bossSpawned) stageProgress.Raise(Mathf.Clamp01(elapsed / bossTime));
+        }
+
+        // ---------------------------------------------------------------- Spawn
+
+        private void RegisterPools()
+        {
+            Register(gatePrefab, 16, 64);
+            Register(enemyPrefab, 32, 128);
+            Register(armoredPrefab, 8, 32);
+            Register(barrelPrefab, 8, 32);
+            Register(concretePrefab, 8, 32);
+            Register(cratePrefab, 4, 16);
+            Register(bossPrefab, 1, 2);
+        }
+
+        private void Register(GameObject prefab, int prewarm, int max)
+        {
+            if (prefab != null) poolManager.Register(prefab, prewarm, max);
+        }
+
+        private void SpawnEvent(StageEvent e)
+        {
+            switch (e.type)
+            {
+                case StageEventType.GatePair: SpawnGatePair(e); break;
+                case StageEventType.Enemy: SpawnEnemies(e, enemyPrefab); break;
+                case StageEventType.ArmoredEnemy: SpawnEnemies(e, armoredPrefab); break;
+                case StageEventType.Barrel: SpawnBarrel(e); break;
+                case StageEventType.Concrete: SpawnConcrete(e); break;
+                case StageEventType.WeaponCrate: SpawnCrate(e); break;
+                case StageEventType.Boss: SpawnBoss(); break;
+            }
+        }
+
+        private void SpawnGatePair(StageEvent e)
+        {
+            if (gatePrefab == null) return;
+
+            MathGate left = SpawnGate(StageGenerator.LeftGateX, e.left);
+            MathGate right = SpawnGate(StageGenerator.RightGateX, e.right);
+            if (left == null || right == null) return;
+
+            left.PairedGate = right;
+            right.PairedGate = left;
+        }
+
+        private MathGate SpawnGate(float x, GateSpec spec)
+        {
+            GameObject instance = poolManager.Get(gatePrefab, new Vector3(x, 0f, SPAWN_Z), Quaternion.identity);
+            if (!PooledLookup<MathGate>.TryGet(instance, out MathGate gate))
+            {
+                poolManager.Release(instance);
+                return null;
+            }
+
+            gate.Setup(spec.operation, spec.value, spec.evolvable, spec.stepPerHit);
+            return gate;
+        }
+
+        private void SpawnEnemies(StageEvent e, GameObject prefab)
+        {
+            if (prefab == null) return;
+
+            int count = Mathf.Max(1, e.count);
+            for (int i = 0; i < count; i++)
+            {
+                float x = e.laneX + (i - (count - 1) * 0.5f) * e.spacing;
+                Vector3 position = new Vector3(x, 0f, SPAWN_Z);
+                GameObject instance = poolManager.Get(prefab, position, Quaternion.identity);
+
+                if (EnemyBase.TryGet(instance, out EnemyBase enemy))
+                {
+                    enemy.Spawn(position, current.enemyHealthMultiplier, current.enemySpeedMultiplier, current.goldMultiplier);
+                }
+                else
+                {
+                    poolManager.Release(instance);
+                }
+            }
+        }
+
+        private void SpawnBarrel(StageEvent e)
+        {
+            if (barrelPrefab == null) return;
+
+            GameObject instance = poolManager.Get(barrelPrefab, new Vector3(e.laneX, 0f, SPAWN_Z), Quaternion.identity);
+            if (PooledLookup<ExplosiveBarrel>.TryGet(instance, out ExplosiveBarrel barrel)) barrel.ResetBarrel();
+        }
+
+        private void SpawnConcrete(StageEvent e)
+        {
+            if (concretePrefab == null) return;
+
+            GameObject instance = poolManager.Get(concretePrefab, new Vector3(e.laneX, 0f, SPAWN_Z), Quaternion.identity);
+            if (PooledLookup<CrushObstacle>.TryGet(instance, out CrushObstacle obstacle)) obstacle.ResetObstacle();
+        }
+
+        private void SpawnCrate(StageEvent e)
+        {
+            if (cratePrefab == null) return;
+
+            GameObject instance = poolManager.Get(cratePrefab, new Vector3(e.laneX, 0f, SPAWN_Z), Quaternion.identity);
+            if (PooledLookup<WeaponCrate>.TryGet(instance, out WeaponCrate crate))
+            {
+                crate.ResetCrate();
+                if (e.weapon != null) crate.Weapon = e.weapon;
+            }
+        }
+
+        private void SpawnBoss()
+        {
+            if (bossPrefab == null || bossSpawned) return;
+
+            Vector3 position = new Vector3(0f, 0f, BOSS_SPAWN_Z);
+            GameObject instance = poolManager.Get(bossPrefab, position, Quaternion.identity);
+            if (BossController.TryGet(instance, out BossController boss))
+            {
+                bossSpawned = true;
+                WorldScroll.Speed = 0f; // arena do boss: o mundo para
+                boss.Spawn(position, current.bossHealthMultiplier, current.goldMultiplier);
+            }
+            else
+            {
+                poolManager.Release(instance);
+            }
+        }
+    }
+}

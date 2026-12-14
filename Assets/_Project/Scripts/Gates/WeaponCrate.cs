@@ -41,8 +41,14 @@ namespace Vanguard
 
         private void Awake()
         {
+            PooledLookup<WeaponCrate>.Add(gameObject, this);
             health = maxHealth;
             RefreshLabel();
+        }
+
+        private void OnDestroy()
+        {
+            PooledLookup<WeaponCrate>.Remove(gameObject);
         }
 
         private void OnEnable()
@@ -87,7 +93,10 @@ namespace Vanguard
             if (shooter != null && weapon != null) shooter.SetWeapon(weapon);
 
             Broken?.Invoke(this);
-            gameObject.SetActive(false);
+
+            PoolManager pool = PoolManager.Instance;
+            if (pool != null) pool.Release(gameObject);
+            else gameObject.SetActive(false);
         }
 
         private void RefreshLabel()

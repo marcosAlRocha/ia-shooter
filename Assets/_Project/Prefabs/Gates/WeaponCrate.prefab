@@ -283,6 +283,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6744380675786988835}
   - component: {fileID: 2002741203300769186}
+  - component: {fileID: 279484050161348152}
   - component: {fileID: 8401369541445730657}
   m_Layer: 11
   m_Name: WeaponCrate
@@ -329,6 +330,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.6, y: 1.2, z: 1.6}
   m_Center: {x: 0, y: 0.6, z: 0}
+--- !u!114 &279484050161348152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7342704501072739396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ac7ec77bb02bfe4183ca2e9a7272a7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.LaneMover
+  ownSpeed: 0
 --- !u!114 &8401369541445730657
 MonoBehaviour:
   m_ObjectHideFlags: 0

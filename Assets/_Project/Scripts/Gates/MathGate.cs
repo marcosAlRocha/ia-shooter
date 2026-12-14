@@ -68,6 +68,7 @@ namespace Vanguard
 
         private void Awake()
         {
+            PooledLookup<MathGate>.Add(gameObject, this);
             initialValue = value;
             RefreshVisual(true);
         }
@@ -78,6 +79,11 @@ namespace Vanguard
         void IProjectileTarget.ApplyProjectileDamage(float damage, Vector3 point)
         {
             OnProjectileHit();
+        }
+
+        private void OnDestroy()
+        {
+            PooledLookup<MathGate>.Remove(gameObject);
         }
 
         private void OnEnable()
