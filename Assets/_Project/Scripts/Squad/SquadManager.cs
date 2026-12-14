@@ -1,0 +1,206 @@
+using TMPro;
+using UnityEngine;
+
+namespace Vanguard
+{
+    /// <summary>
+    /// Tropa. Mantém o contador matemático (até 9999) e no máximo 100 soldados visíveis,
+    /// dispostos em Espiral de Fermat com Lerp. Soldados não têm Rigidbody, Collider nem Animator:
+    /// só o objeto pai tem BoxCollider (trigger) + Rigidbody (kinematic) para portões e inimigos.
+    /// </summary>
+    public sealed class SquadManager : MonoBehaviour
+    {
+        [Header("Referências")]
+        [Tooltip("Prefab do soldado (sem Rigidbody/Collider/Animator).")]
+        [SerializeField] private GameObject soldierPrefab;
+
+        [Tooltip("Trigger do esquadrão, redimensionado conforme a formação.")]
+        [SerializeField] private BoxCollider triggerCollider;
+
+        [Tooltip("Contador flutuante com o total real de soldados (TextMeshPro 3D).")]
+        [SerializeField] private TMP_Text counterLabel;
+
+        [Header("Eventos publicados")]
+        [Tooltip("Disparado quando o contador muda, com o novo total.")]
+        [SerializeField] private IntEventSO squadCountChanged;
+
+        [Header("Formação")]
+        [Tooltip("Quantidade inicial de soldados.")]
+        [SerializeField] private int startCount = 10;
+
+        [Tooltip("Distância base da Espiral de Fermat (m).")]
+        [SerializeField] private float spacing = 0.28f;
+
+        [Tooltip("Velocidade com que o soldado converge à sua posição (1/s).")]
+        [SerializeField] private float formationSpeed = 12f;
+
+        [Header("Animação procedural")]
+        [Tooltip("Amplitude do balanço vertical (m).")]
+        [SerializeField] private float bobAmplitude = 0.06f;
+
+        [Tooltip("Frequência do balanço (rad/s).")]
+        [SerializeField] private float bobFrequency = 9f;
+
+        [Tooltip("Recuo máximo ao atirar (m).")]
+        [SerializeField] private float recoilDistance = 0.18f;
+
+        [Tooltip("Velocidade de recuperação do recuo (1/s).")]
+        [SerializeField] private float recoilRecovery = 10f;
+
+        private readonly GameObject[] soldierObjects = new GameObject[SquadRules.VISUAL_CAP];
+        private readonly Transform[] soldierTransforms = new Transform[SquadRules.VISUAL_CAP];
+        private readonly float[] phases = new float[SquadRules.VISUAL_CAP];
+        private readonly Vector3[] offsets = new Vector3[SquadRules.VISUAL_CAP];
+
+        private Transform cachedTransform;
+        private PoolManager poolManager;
+        private DragInput dragInput;
+        private bool initialized;
+        private int activeCount;
+        private int visibleCount;
+        private float animTime;
+        private float recoil;
+
+        public int ActiveCount => activeCount;
+
+        public int VisibleCount => visibleCount;
+
+        /// <summary>Multiplicador de dano dos disparos (1 até 100 soldados; acima, activeCount/100).</summary>
+        public float DamageMultiplier => SquadRules.DamageMultiplier(activeCount);
+
+        private void Awake()
+        {
+            cachedTransform = transform;
+            FermatSpiral.Fill(offsets, SquadRules.VISUAL_CAP, spacing);
+
+            // Fases fixas e determinísticas: evita soldados sincronizados sem usar Random por frame.
+            for (int i = 0; i < phases.Length; i++) phases[i] = i * 0.73f;
+        }
+
+        private void Start()
+        {
+            poolManager = PoolManager.Instance;
+            if (poolManager == null)
+            {
+                Debug.LogError("[SquadManager] PoolManager ausente na cena.");
+                enabled = false;
+                return;
+            }
+
+            poolManager.Register(soldierPrefab, SquadRules.VISUAL_CAP, SquadRules.VISUAL_CAP);
+
+            if (dragInput == null) dragInput = DragInput.Instance;
+            if (dragInput != null) SnapToInput();
+
+            SetCount(startCount);
+        }
+
+        /// <summary>Injeta dependências antes do Start (testes e montagem por código).</summary>
+        public void Configure(GameObject soldierPrefabToUse, DragInput input, int initialCount)
+        {
+            soldierPrefab = soldierPrefabToUse;
+            dragInput = input;
+            startCount = initialCount;
+        }
+
+        public void Add(int amount)
+        {
+            SetCount(activeCount + amount);
+        }
+
+        /// <summary>Define o contador (limitado a 0..9999) e ajusta os soldados visíveis.</summary>
+        public void SetCount(int count)
+        {
+            int clamped = SquadRules.ClampCount(count);
+            if (initialized && clamped == activeCount) return;
+
+            initialized = true;
+            activeCount = clamped;
+            SyncVisibleSoldiers(SquadRules.VisualCount(activeCount));
+
+            if (counterLabel != null) counterLabel.SetText("{0}", activeCount);
+            if (squadCountChanged != null) squadCountChanged.Raise(activeCount);
+        }
+
+        /// <summary>Dispara o recuo procedural (chamado ao atirar).</summary>
+        public void TriggerRecoil()
+        {
+            recoil = 1f;
+        }
+
+        private void Update()
+        {
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>Passo de simulação por frame. Zero alocação.</summary>
+        public void Tick(float deltaTime)
+        {
+            if (dragInput != null)
+            {
+                Vector3 position = cachedTransform.position;
+                position.x = dragInput.TargetX;
+                cachedTransform.position = position;
+            }
+
+            animTime += deltaTime;
+            recoil = Mathf.MoveTowards(recoil, 0f, recoilRecovery * deltaTime);
+
+            float blend = 1f - Mathf.Exp(-formationSpeed * deltaTime);
+            float recoilOffset = recoil * recoilDistance;
+
+            for (int i = 0; i < visibleCount; i++)
+            {
+                Transform soldier = soldierTransforms[i];
+                Vector3 current = soldier.localPosition;
+                Vector3 target = offsets[i];
+                target.z -= recoilOffset;
+
+                Vector3 next = Vector3.Lerp(current, target, blend);
+                next.y = Mathf.Sin(animTime * bobFrequency + phases[i]) * bobAmplitude;
+                soldier.localPosition = next;
+            }
+        }
+
+        private void SnapToInput()
+        {
+            Vector3 position = cachedTransform.position;
+            position.x = dragInput.TargetX;
+            cachedTransform.position = position;
+        }
+
+        private void SyncVisibleSoldiers(int targetVisible)
+        {
+            while (visibleCount < targetVisible)
+            {
+                GameObject soldier = poolManager.Get(soldierPrefab, cachedTransform.position, Quaternion.identity);
+                Transform t = soldier.transform;
+                t.SetParent(cachedTransform, false);
+                t.localPosition = Vector3.zero; // nasce no centro e se espalha pelo Lerp
+                t.localRotation = Quaternion.identity;
+                soldierObjects[visibleCount] = soldier;
+                soldierTransforms[visibleCount] = t;
+                visibleCount++;
+            }
+
+            while (visibleCount > targetVisible)
+            {
+                visibleCount--;
+                poolManager.Release(soldierObjects[visibleCount]);
+                soldierObjects[visibleCount] = null;
+                soldierTransforms[visibleCount] = null;
+            }
+
+            ResizeTrigger();
+        }
+
+        private void ResizeTrigger()
+        {
+            if (triggerCollider == null) return;
+
+            float radius = FermatSpiral.Radius(Mathf.Max(1, visibleCount), spacing) + 0.35f;
+            triggerCollider.center = new Vector3(0f, 0.5f, 0f);
+            triggerCollider.size = new Vector3(radius * 2f, 1f, radius * 2f);
+        }
+    }
+}
