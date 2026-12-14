@@ -282,6 +282,8 @@ MonoBehaviour:
   triggerCollider: {fileID: 8612974926658049356}
   counterLabel: {fileID: 3698874507575939428}
   squadCountChanged: {fileID: 11400000, guid: b907c7fc7d41ae44c8fcb1f525d0c881, type: 2}
+  squadDamaged: {fileID: 11400000, guid: bcff603cf501799478d8c8bd59605cfb, type: 2}
+  squadEliminated: {fileID: 11400000, guid: 83a8f738595e1cf41a00d5ef88469da7, type: 2}
   startCount: 10
   spacing: 0.28
   formationSpeed: 12

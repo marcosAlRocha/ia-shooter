@@ -137,6 +137,10 @@ namespace Vanguard.EditorTools
             so.FindProperty("counterLabel").objectReferenceValue = label;
             so.FindProperty("squadCountChanged").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<IntEventSO>(COUNT_EVENT_PATH);
+            so.FindProperty("squadDamaged").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<IntEventSO>("Assets/_Project/ScriptableObjects/Events/SquadDamaged.asset");
+            so.FindProperty("squadEliminated").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameEventSO>("Assets/_Project/ScriptableObjects/Events/SquadEliminated.asset");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(squad, SQUAD_PREFAB_PATH);
