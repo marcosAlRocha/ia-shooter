@@ -8,7 +8,7 @@
 
 \- \*\*Gênero:\*\* Vertical Crowd Shooter / Arcade Lane Defense (estilo fases de corredor do \*Last War: Survival\*, \*\*sem\*\* construção de base).
 
-\- \*\*Engine \& Stack:\*\* Unity 6 (ou 2022.3 LTS), Universal Render Pipeline (URP), C# 9+, TextMeshPro, Input System.
+\- \*\*Engine \& Stack:\*\* Unity 6 (editor `6000.7.0f1`, instalado via Unity Hub com módulo Android; URP 17.7.0), Universal Render Pipeline (URP), C# 9+, TextMeshPro, Input System.
 
 \- \*\*Plataforma Alvo:\*\* Mobile (Android/iOS), orientação Retrato (`9:16` / `1080x1920`), alvo de \*\*60 FPS\*\* estáveis.
 
