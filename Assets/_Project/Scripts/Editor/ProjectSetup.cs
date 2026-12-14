@@ -188,6 +188,13 @@ namespace Vanguard.EditorTools
 
         private static void CreateMainScene()
         {
+            // Idempotência: não recria a cena se ela já existe (preserva managers e ajustes feitos depois).
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(SCENE_PATH) != null)
+            {
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SCENE_PATH, true) };
+                return;
+            }
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             GameObject cameraPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CAMERA_PREFAB_PATH);

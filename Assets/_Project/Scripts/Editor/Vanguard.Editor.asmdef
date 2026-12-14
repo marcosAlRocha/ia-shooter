@@ -1,0 +1,18 @@
+{
+    "name": "Vanguard.Editor",
+    "rootNamespace": "Vanguard.EditorTools",
+    "references": [
+        "Vanguard.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
