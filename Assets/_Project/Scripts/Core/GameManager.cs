@@ -54,6 +54,10 @@ namespace Vanguard
         [Tooltip("Disparado ao entrar em Victory.")]
         [SerializeField] private GameEventSO victory;
 
+        [Header("Eventos escutados")]
+        [Tooltip("Quando a tropa chega a 0 soldados, o jogo vai para GameOver.")]
+        [SerializeField] private GameEventSO squadEliminated;
+
         [Header("Estado inicial")]
         [Tooltip("Estado ao iniciar a cena.")]
         [SerializeField] private GameState initialState = GameState.Menu;
@@ -75,6 +79,21 @@ namespace Vanguard
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = TARGET_FRAME_RATE;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        }
+
+        private void OnEnable()
+        {
+            if (squadEliminated != null) squadEliminated.RegisterListener(OnSquadEliminated);
+        }
+
+        private void OnDisable()
+        {
+            if (squadEliminated != null) squadEliminated.UnregisterListener(OnSquadEliminated);
+        }
+
+        private void OnSquadEliminated()
+        {
+            SetState(GameState.GameOver); // ignorado fora de Playing/BossFight pelas regras de transição
         }
 
         private void Start()

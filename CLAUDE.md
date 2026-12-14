@@ -55,6 +55,7 @@ Assets/\_Project/
 
 │   ├── Stages/         # Configurações de ondas (StageConfigSO)
 
+│   ├── Enemies/        # EnemyDataSO e ObstacleDataSO (dano de contato, fração de esmagamento, vida, velocidade)
 │   └── Weapons/        # Presets de armas (Rifle, Shotgun, Minigun, Rocket)
 
 ├── Tests/
@@ -159,7 +160,7 @@ Respeite a matriz de colisão configurada no projeto:
 
 \- `Enemies` colide apenas com: `Squad`, `Projectiles`.
 \- Barris e caixotes usam a layer `Obstacles` e se diferenciam pelas tags `Barrel` e `Crate`.
-\- Menus de setup (todos idempotentes): `Vanguard/Setup/Project` (layers, matriz, câmera, cena), `Vanguard/Setup/Core` (eventos, managers, `DragInput`), `Vanguard/Setup/Squad` (material, prefabs `Soldier` e `Squad`, instância na cena), `Vanguard/Setup/Gates` (materiais azul/vermelho, prefab `MathGate`, par de demonstração sob a raiz `--- Demo ---`, a remover quando o `StageDirector` assumir). Em batchmode, `SquadSetup.ImportTmpEssentialsAndExit` importa o TMP (precisa rodar sem `-quit`).
+\- Menus de setup (todos idempotentes): `Vanguard/Setup/Project` (layers, matriz, câmera, cena), `Vanguard/Setup/Core` (eventos, managers, `DragInput`), `Vanguard/Setup/Squad` (material, prefabs `Soldier` e `Squad`, instância na cena), `Vanguard/Setup/Gates` (materiais azul/vermelho, prefab `MathGate`, par de demonstração sob a raiz `--- Demo ---`, a remover quando o `StageDirector` assumir), `Vanguard/Setup/Damage` (SOs de inimigo/obstáculo e hazards de demonstração na mesma raiz `--- Demo ---`). Ordem recomendada em projeto limpo: Project → Core → Squad → Gates → Damage. Em batchmode, `SquadSetup.ImportTmpEssentialsAndExit` importa o TMP (precisa rodar sem `-quit`).
 \- Tudo isso é criado pelo menu `Vanguard/Setup/Project` (`ProjectSetup.cs`), que também gera `MainCamera.prefab` (pitch 50°, FOV 45) e a `MainScene`.
 
 

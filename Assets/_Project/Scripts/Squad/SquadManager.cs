@@ -24,6 +24,12 @@ namespace Vanguard
         [Tooltip("Disparado quando o contador muda, com o novo total.")]
         [SerializeField] private IntEventSO squadCountChanged;
 
+        [Tooltip("Disparado quando a tropa sofre dano, com a quantidade de soldados perdidos.")]
+        [SerializeField] private IntEventSO squadDamaged;
+
+        [Tooltip("Disparado quando o contador cai de >0 para 0 (GameManager vai para GameOver).")]
+        [SerializeField] private GameEventSO squadEliminated;
+
         [Header("Formação")]
         [Tooltip("Quantidade inicial de soldados.")]
         [SerializeField] private int startCount = 10;
@@ -122,12 +128,39 @@ namespace Vanguard
             int clamped = SquadRules.ClampCount(count);
             if (initialized && clamped == activeCount) return;
 
+            int previous = activeCount;
             initialized = true;
             activeCount = clamped;
             SyncVisibleSoldiers(SquadRules.VisualCount(activeCount));
 
             if (counterLabel != null) counterLabel.SetText("{0}", activeCount);
             if (squadCountChanged != null) squadCountChanged.Raise(activeCount);
+
+            // activeCount == 0 -> GameOver (CLAUDE.md §6). Só dispara na transição, não no estado inicial.
+            if (previous > 0 && activeCount == 0 && squadEliminated != null) squadEliminated.Raise();
+        }
+
+        /// <summary>Remove até <paramref name="soldiers"/> soldados e publica o dano efetivo.</summary>
+        public int TakeDamage(int soldiers)
+        {
+            int loss = SquadDamageRules.ContactLoss(activeCount, soldiers);
+            return ApplyLoss(loss);
+        }
+
+        /// <summary>Esmaga uma fração da tropa (obstáculo de concreto).</summary>
+        public int Crush(float fraction)
+        {
+            int loss = SquadDamageRules.CrushLoss(activeCount, fraction);
+            return ApplyLoss(loss);
+        }
+
+        private int ApplyLoss(int loss)
+        {
+            if (loss <= 0) return 0;
+
+            SetCount(activeCount - loss);
+            if (squadDamaged != null) squadDamaged.Raise(loss);
+            return loss;
         }
 
         /// <summary>Dispara o recuo procedural (chamado ao atirar).</summary>

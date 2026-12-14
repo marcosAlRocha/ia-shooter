@@ -24,6 +24,8 @@ namespace Vanguard.EditorTools
             ("StageStarted", typeof(GameEventSO)),
             ("BossSpawned", typeof(GameEventSO)),
             ("SquadCountChanged", typeof(IntEventSO)),
+            ("SquadDamaged", typeof(IntEventSO)),
+            ("SquadEliminated", typeof(GameEventSO)),
             ("GoldChanged", typeof(IntEventSO)),
             ("StageProgress", typeof(FloatEventSO)),
             ("BossHealthChanged", typeof(FloatEventSO)),
@@ -80,6 +82,7 @@ namespace Vanguard.EditorTools
             so.FindProperty("gameStateChanged").objectReferenceValue = LoadEvent<IntEventSO>("GameStateChanged");
             so.FindProperty("gameOver").objectReferenceValue = LoadEvent<GameEventSO>("GameOver");
             so.FindProperty("victory").objectReferenceValue = LoadEvent<GameEventSO>("Victory");
+            so.FindProperty("squadEliminated").objectReferenceValue = LoadEvent<GameEventSO>("SquadEliminated");
             so.ApplyModifiedProperties();
 
             if (Object.FindFirstObjectByType<PoolManager>() == null)
