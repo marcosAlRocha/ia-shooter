@@ -1045,6 +1045,8 @@ MonoBehaviour:
   gameOver: {fileID: 11400000, guid: fe8748850ad38ba4e9cd9acaef86e079, type: 2}
   victory: {fileID: 11400000, guid: 72d8369af6c8abd41b876d38a91defaa, type: 2}
   squadEliminated: {fileID: 11400000, guid: 83a8f738595e1cf41a00d5ef88469da7, type: 2}
+  bossSpawned: {fileID: 11400000, guid: fb2df946f2de10a448a1c8469b103e88, type: 2}
+  bossDefeated: {fileID: 11400000, guid: fcb3d960573ae67499e4683027d4cb1a, type: 2}
   initialState: 1
 --- !u!1 &1482503751
 GameObject:
