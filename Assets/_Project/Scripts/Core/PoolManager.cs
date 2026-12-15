@@ -86,6 +86,22 @@ namespace Vanguard
             return instance.GetComponent<T>();
         }
 
+        /// <summary>
+        /// Devolve ao pool tudo o que está ativo (reinício de fase). Os soldados da tropa devem ser liberados
+        /// antes pelo próprio SquadManager. Retorna quantas instâncias foram devolvidas. Sem alocação.
+        /// </summary>
+        public int ReleaseAllActive()
+        {
+            int released = 0;
+            foreach (KeyValuePair<GameObject, GameObjectPool> entry in poolsByInstance)
+            {
+                GameObject instance = entry.Key;
+                if (instance != null && instance.activeSelf && entry.Value.Release(instance)) released++;
+            }
+
+            return released;
+        }
+
         /// <summary>Devolve a instância ao pool de origem. Sem pool de origem, apenas desativa.</summary>
         public void Release(GameObject instance)
         {

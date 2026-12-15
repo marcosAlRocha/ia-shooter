@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.WeaponDataSO
   displayName: Rifle
   fireRate: 4
-  damage: 10
+  damage: 1
   projectileCount: 1
   spreadAngle: 0
   spreadMode: 0
   projectileSpeed: 32
   range: 25
   splashRadius: 0
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 6372560643062695857, guid: 22523d5e5d79c64488c8c360532552bf, type: 3}
   poolSize: 32

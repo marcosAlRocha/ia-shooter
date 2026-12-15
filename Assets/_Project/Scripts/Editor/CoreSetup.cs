@@ -31,6 +31,13 @@ namespace Vanguard.EditorTools
             ("SquadEliminated", typeof(GameEventSO)),
             ("GoldChanged", typeof(IntEventSO)),
             ("GoldDropped", typeof(IntEventSO)),
+            ("StageResult", typeof(StageResultEventSO)),
+            ("StageNumberChanged", typeof(IntEventSO)),
+            ("RequestPlay", typeof(GameEventSO)),
+            ("RequestNextStage", typeof(GameEventSO)),
+            ("RequestRetry", typeof(GameEventSO)),
+            ("RequestMenu", typeof(GameEventSO)),
+            ("RequestRestartFromStart", typeof(GameEventSO)),
             ("StageProgress", typeof(FloatEventSO)),
             ("BossHealthChanged", typeof(FloatEventSO)),
         };

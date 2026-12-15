@@ -32,8 +32,6 @@ namespace Vanguard
             stage.enemyHealthMultiplier = Round2(curve.enemyHealth.Evaluate(t01));
             stage.enemySpeedMultiplier = Round2(curve.enemySpeed.Evaluate(t01));
             stage.goldMultiplier = Round2(curve.gold.Evaluate(t01));
-            stage.bossHealthMultiplier = Round2(curve.bossHealth.Evaluate(t01)
-                                                * (stage.isMilestone ? curve.milestoneBossMultiplier : 1f));
 
             float bossTime = stage.duration - BOSS_FIGHT_ALLOWANCE;
             float finalGateTime = bossTime - StageTimeline.TravelTime(stage, StageDirector.SPAWN_Z) - FINAL_GATE_MARGIN;
@@ -58,8 +56,15 @@ namespace Vanguard
 
             // Ato 3: portão multiplicador final, depois só o boss.
             AddFinalGate(stage, rng, finalGateTime, stageNumber);
-            stage.events.Add(new StageEvent { time = Round1(bossTime), type = StageEventType.Boss });
+            stage.SortEvents();
 
+            // A vida do boss vem da tropa que o jogador consegue ter nesta fase: toda fase é vencível por construção.
+            float killSeconds = curve.bossKillSeconds.Evaluate(t01) * (stage.isMilestone ? curve.milestoneBossFactor : 1f);
+            float squad = StageBalance.ExpectedSquad(stage, curve.startSquad, curve.squadSurvival.Evaluate(t01));
+            float bossHealth = StageBalance.BossHealth(squad, curve.soldierDps, killSeconds);
+            stage.bossHealthMultiplier = Round2(Mathf.Max(0.1f, bossHealth / curve.bossReferenceHealth));
+
+            stage.events.Add(new StageEvent { time = Round1(bossTime), type = StageEventType.Boss });
             stage.SortEvents();
         }
 

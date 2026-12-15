@@ -31,6 +31,12 @@ namespace Vanguard
             return new SaveData { version = CURRENT_VERSION };
         }
 
+        /// <summary>Volta a progressão de fases para a fase 1. Ouro e melhorias permanentes são mantidos.</summary>
+        public void ResetStageProgress()
+        {
+            currentStage = 0;
+        }
+
         public SaveData Clone()
         {
             return (SaveData)MemberwiseClone();

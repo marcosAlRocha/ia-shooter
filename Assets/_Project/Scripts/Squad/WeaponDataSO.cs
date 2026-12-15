@@ -23,7 +23,8 @@ namespace Vanguard
         [Tooltip("Disparos por segundo. Não depende do tamanho da tropa.")]
         [Min(0.01f)] public float fireRate = 4f;
 
-        [Tooltip("Dano base de cada projétil, antes do multiplicador da tropa (activeCount / 100 acima de 100).")]
+        [Tooltip("Dano de cada projétil de UM soldado. Todos os soldados atiram, então o dano total do volley é " +
+                 "damage x projéteis por soldado x activeCount (repartido entre os projéteis do volley).")]
         [Min(0f)] public float damage = 10f;
 
         [Tooltip("Projéteis por disparo.")]

@@ -4,9 +4,10 @@ using UnityEngine;
 namespace Vanguard
 {
     /// <summary>
-    /// Disparo automático da tropa, sempre para frente (+Z), sem mira. A cadência depende só da arma;
-    /// o tamanho da tropa multiplica o dano (activeCount / 100 acima de 100 soldados).
-    /// Os projéteis saem dos soldados visíveis em rodízio.
+    /// Disparo automático da tropa, sempre para frente (+Z), sem mira. A cadência depende só da arma.
+    /// **Todos os soldados atiram** e o poder de fogo cresce linearmente com o contador
+    /// (<see cref="VolleyMath"/>): cada volley sai dos soldados visíveis, em rodízio, e o dano total
+    /// (weapon.damage × activeCount) é repartido entre os projéteis, que têm um teto por celular.
     /// </summary>
     public sealed class SquadShooter : MonoBehaviour
     {
@@ -21,6 +22,9 @@ namespace Vanguard
         [Tooltip("Arma ativa ao iniciar.")]
         [SerializeField] private WeaponDataSO weapon;
 
+        [Tooltip("Nome da arma atual, flutuando sob o contador da tropa (opcional).")]
+        [SerializeField] private TMPro.TMP_Text weaponLabel;
+
         [Tooltip("Projétil usado por armas sem prefab próprio.")]
         [SerializeField] private GameObject defaultProjectilePrefab;
 
@@ -28,6 +32,7 @@ namespace Vanguard
         [SerializeField] private List<WeaponDataSO> availableWeapons = new List<WeaponDataSO>();
 
         private PoolManager poolManager;
+        private WeaponDataSO initialWeapon;
         private float cooldown;
         private int muzzleIndex;
 
@@ -38,9 +43,12 @@ namespace Vanguard
         /// <summary>Projéteis disparados desde que o atirador iniciou (diagnóstico e testes).</summary>
         public int ShotsFired { get; private set; }
 
-        /// <summary>Dano de um projétil com a tropa atual.</summary>
+        /// <summary>Volleys (rajadas de toda a tropa) disparados desde que o atirador iniciou.</summary>
+        public int VolleysFired { get; private set; }
+
+        /// <summary>Dano de cada projétil do próximo volley, com a tropa atual.</summary>
         public float CurrentProjectileDamage =>
-            weapon == null || squad == null ? 0f : weapon.damage * squad.DamageMultiplier;
+            weapon == null || squad == null ? 0f : VolleyMath.DamagePerProjectile(weapon, squad.ActiveCount, squad.VisibleCount);
 
         private void Awake()
         {
@@ -58,8 +66,9 @@ namespace Vanguard
                 return;
             }
 
-            RegisterPool(weapon);
-            for (int i = 0; i < availableWeapons.Count; i++) RegisterPool(availableWeapons[i]);
+            initialWeapon = weapon;
+            RegisterAllPools();
+            RefreshWeaponLabel();
         }
 
         private void OnDestroy()
@@ -83,6 +92,20 @@ namespace Vanguard
             weapon = newWeapon;
             cooldown = 0f;
             if (poolManager != null) RegisterPool(newWeapon);
+            RefreshWeaponLabel();
+        }
+
+        /// <summary>Volta à arma inicial (a arma de um caixote vale só até o fim da fase).</summary>
+        public void ResetWeapon()
+        {
+            if (initialWeapon != null) weapon = initialWeapon;
+            cooldown = 0f;
+            RefreshWeaponLabel();
+        }
+
+        private void RefreshWeaponLabel()
+        {
+            if (weaponLabel != null && weapon != null) weaponLabel.text = weapon.displayName;
         }
 
         private void Update()
@@ -125,14 +148,17 @@ namespace Vanguard
         private void Fire()
         {
             GameObject prefab = PrefabFor(weapon);
-            float damage = weapon.damage * squad.DamageMultiplier;
-            int count = weapon.projectileCount;
+            int pellets = Mathf.Max(1, weapon.projectileCount);
+            int total = VolleyMath.ProjectilesPerVolley(weapon, squad.VisibleCount);
+            float damage = VolleyMath.DamagePerProjectile(weapon, squad.ActiveCount, squad.VisibleCount);
 
             squad.TriggerRecoil();
+            VolleysFired++;
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < total; i++)
             {
-                float angle = weapon.GetAngle(i, count) * Mathf.Deg2Rad;
+                // Padrão de dispersão da arma repetido ao longo dos soldados (shotgun: cone de 5 em 5).
+                float angle = weapon.GetAngle(i % pellets, pellets) * Mathf.Deg2Rad;
                 Vector3 direction = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
                 Vector3 origin = squad.GetMuzzlePosition(muzzleIndex++);
 
@@ -156,6 +182,16 @@ namespace Vanguard
             return data.projectilePrefab != null ? data.projectilePrefab : defaultProjectilePrefab;
         }
 
+        /// <summary>
+        /// Cria os pools de todas as armas antes do combate. Armas que compartilham o prefab usam o maior
+        /// tamanho entre elas, porque o pool de um prefab só é dimensionado no primeiro registro.
+        /// </summary>
+        private void RegisterAllPools()
+        {
+            RegisterPool(weapon);
+            for (int i = 0; i < availableWeapons.Count; i++) RegisterPool(availableWeapons[i]);
+        }
+
         private void RegisterPool(WeaponDataSO data)
         {
             if (data == null) return;
@@ -163,7 +199,15 @@ namespace Vanguard
             GameObject prefab = PrefabFor(data);
             if (prefab == null) return;
 
-            poolManager.Register(prefab, data.poolSize, MAX_POOLED_PROJECTILES);
+            int size = VolleyMath.PoolSize(data);
+            if (weapon != null && PrefabFor(weapon) == prefab) size = Mathf.Max(size, VolleyMath.PoolSize(weapon));
+            for (int i = 0; i < availableWeapons.Count; i++)
+            {
+                WeaponDataSO other = availableWeapons[i];
+                if (other != null && PrefabFor(other) == prefab) size = Mathf.Max(size, VolleyMath.PoolSize(other));
+            }
+
+            poolManager.Register(prefab, size, MAX_POOLED_PROJECTILES);
         }
     }
 }

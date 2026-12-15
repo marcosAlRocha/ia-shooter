@@ -133,5 +133,92 @@ namespace Vanguard.Tests
             Assert.AreEqual(expected.x, last.localPosition.x, 0.02f);
             Assert.AreEqual(expected.z, last.localPosition.z, 0.02f);
         }
+
+        // ---------------------------------------------------------------- Apresentação (menu)
+
+        [UnityTest]
+        public IEnumerator Hidden_SquadShowsNoSoldiers_ButKeepsItsNumbers()
+        {
+            yield return null;
+            squad.SetCount(40);
+
+            squad.SetPresentationVisible(false);
+
+            Assert.IsFalse(squad.PresentationVisible);
+            Assert.AreEqual(0, CountActiveSoldiers(squadHost.transform), "Nenhum soldado à mostra.");
+            Assert.AreEqual(40, squad.ActiveCount, "Os números não mudam.");
+            Assert.AreEqual(40, squad.VisibleCount);
+        }
+
+        [UnityTest]
+        public IEnumerator SoldiersCreatedWhileHidden_AreBornHidden()
+        {
+            yield return null;
+            squad.SetPresentationVisible(false);
+
+            squad.SetCount(60);
+
+            Assert.AreEqual(0, CountActiveSoldiers(squadHost.transform));
+            Assert.AreEqual(60, squad.VisibleCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Showing_RestoresEverySoldier()
+        {
+            yield return null;
+            squad.SetPresentationVisible(false);
+            squad.SetCount(25);
+
+            squad.SetPresentationVisible(true);
+
+            Assert.IsTrue(squad.PresentationVisible);
+            Assert.AreEqual(25, CountActiveSoldiers(squadHost.transform));
+        }
+
+        [UnityTest]
+        public IEnumerator Labels_AreHiddenAndShownWithTheSquad()
+        {
+            GameObject label = new GameObject("LabelTest");
+            GameObject other = new GameObject("OtherLabelTest");
+            squadHost.SetActive(false);
+            SetHidden(squad, new[] { label, other });
+            squadHost.SetActive(true);
+            yield return null;
+
+            squad.SetPresentationVisible(false);
+            Assert.IsFalse(label.activeSelf);
+            Assert.IsFalse(other.activeSelf);
+
+            squad.SetPresentationVisible(true);
+            Assert.IsTrue(label.activeSelf);
+            Assert.IsTrue(other.activeSelf);
+
+            UnityEngine.Object.DestroyImmediate(label);
+            UnityEngine.Object.DestroyImmediate(other);
+        }
+
+        [UnityTest]
+        public IEnumerator HiddenSquad_StillFeedsTheMuzzlesAndReleasesCleanly()
+        {
+            yield return null;
+            squad.SetCount(30);
+            squad.SetPresentationVisible(false);
+
+            Vector3 muzzle = squad.GetMuzzlePosition(5);
+            squad.SetCount(10);
+            squad.ResetSquad();
+            squad.SetCount(10);
+
+            Assert.AreNotEqual(Vector3.zero, muzzle);
+            Assert.AreEqual(10, squad.VisibleCount);
+            Assert.AreEqual(0, CountActiveSoldiers(squadHost.transform), "Continua escondida depois do reset.");
+        }
+
+        private static void SetHidden(SquadManager target, GameObject[] objects)
+        {
+            typeof(SquadManager)
+                .GetField("hiddenWithSquad", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(target, objects);
+        }
     }
 }

@@ -121,16 +121,52 @@ namespace Vanguard.Tests
         [Test]
         public void AllPresets_HaveValidProjectilePrefabs_WithoutPhysicsComponents()
         {
-            GameObject bullet = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Squad/Projectile.prefab");
-            GameObject rocket = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Squad/Rocket.prefab");
-
-            foreach (GameObject prefab in new[] { bullet, rocket })
+            foreach (string name in new[] { "Rifle", "Shotgun", "Minigun", "RocketLauncher" })
             {
-                Assert.NotNull(prefab);
+                GameObject prefab = Load(name).projectilePrefab;
+
+                Assert.NotNull(prefab, $"{name} sem projétil próprio.");
                 Assert.NotNull(prefab.GetComponent<Projectile>());
                 Assert.IsNull(prefab.GetComponent<Rigidbody>(), "Projétil não pode ter Rigidbody (CLAUDE.md §3.3).");
                 Assert.IsNull(prefab.GetComponent<Collider>(), "Projétil não pode ter Collider.");
             }
+        }
+
+        [Test]
+        public void EachWeapon_HasItsOwnLookingProjectile()
+        {
+            string[] names = { "Rifle", "Shotgun", "Minigun", "RocketLauncher" };
+            System.Collections.Generic.HashSet<GameObject> prefabs = new System.Collections.Generic.HashSet<GameObject>();
+            System.Collections.Generic.HashSet<Color> colors = new System.Collections.Generic.HashSet<Color>();
+
+            foreach (string name in names)
+            {
+                GameObject prefab = Load(name).projectilePrefab;
+                prefabs.Add(prefab);
+                colors.Add(prefab.GetComponent<MeshRenderer>().sharedMaterial.GetColor("_BaseColor"));
+            }
+
+            Assert.AreEqual(4, prefabs.Count, "Um prefab por arma: dá para saber qual arma está atirando.");
+            Assert.AreEqual(4, colors.Count, "Cada arma com sua cor.");
+        }
+
+        [Test]
+        public void ProjectileLength_PointsAlongTheShot_ForTheElongatedWeapons()
+        {
+            foreach (string name in new[] { "Rifle", "Minigun", "RocketLauncher" })
+            {
+                Vector3 scale = Load(name).projectilePrefab.transform.localScale;
+                Assert.Greater(scale.z, scale.x * 2f, $"{name}: projétil alongado no sentido do tiro (eixo Z).");
+            }
+        }
+
+        [Test]
+        public void SquadPrefab_ShowsTheCurrentWeaponName()
+        {
+            GameObject squad = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Squad/Squad.prefab");
+            SerializedObject so = new SerializedObject(squad.GetComponent<SquadShooter>());
+
+            Assert.NotNull(so.FindProperty("weaponLabel").objectReferenceValue, "Nome da arma sob o contador da tropa.");
         }
     }
 }

@@ -347,5 +347,81 @@ namespace Vanguard.Tests
             Assert.IsFalse(second.HasReachedSquad);
             Assert.AreEqual(100f, second.Health);
         }
+
+        // ---------------------------------------------------------------- Balanceamento: a fase 10 deixou de ser impossível
+
+        private IEnumerator FightStage10Boss(int squadSize, System.Action<bool, float> result)
+        {
+            yield return null;
+            gameManager.SetState(GameState.Playing);
+
+            DifficultyCurveSO curve = Track(ScriptableObject.CreateInstance<DifficultyCurveSO>());
+            StageConfigSO stage = Track(ScriptableObject.CreateInstance<StageConfigSO>());
+            StageGenerator.Fill(stage, curve, 10, new WeaponDataSO[0]);
+
+            // Mesmos números do preset Rifle: 1 de dano por soldado, 4 volleys/s, alcance 25 m.
+            GameObject projectilePrefab = Track(new GameObject("ProjectileTest"));
+            projectilePrefab.AddComponent<Projectile>();
+            projectilePrefab.SetActive(false);
+            WeaponDataSO rifle = Track(ScriptableObject.CreateInstance<WeaponDataSO>());
+            rifle.fireRate = 4f; rifle.damage = 1f; rifle.range = 25f; rifle.projectileSpeed = 32f; rifle.poolSize = 16;
+            SquadShooter shooter = SquadHost.AddComponent<SquadShooter>();
+            shooter.Configure(Squad, rifle, projectilePrefab);
+            yield return null;
+            Squad.SetCount(squadSize);
+            for (int i = 0; i < 100; i++) Squad.Tick(0.016f);
+
+            BossDataSO bossData = Track(ScriptableObject.CreateInstance<BossDataSO>());
+            bossData.baseHealth = curve.bossReferenceHealth;
+            bossData.approachSpeed = 0.8f;
+            GameObject prefab = CreateBossPrefab(bossData);
+            BossController boss = SpawnBoss(prefab, new Vector3(0f, 0f, 30f), healthMult: stage.bossHealthMultiplier);
+            yield return new WaitForFixedUpdate();
+
+            float elapsed = 0f;
+            const float DT = 0.05f;
+            while (elapsed < 60f && boss.IsAlive && !boss.HasReachedSquad && boss.transform.position.z > 0f)
+            {
+                shooter.Tick(DT);
+                boss.Tick(DT);
+                Physics.SyncTransforms(); // o teste move o collider por transform: os raycasts precisam ver a nova posição
+                foreach (Projectile p in Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None))
+                {
+                    if (p.IsActive) p.Tick(DT);
+                }
+
+                elapsed += DT;
+            }
+
+            result(!boss.IsAlive && boss.transform.position.z > 0f, elapsed);
+        }
+
+        [UnityTest]
+        public IEnumerator Stage10Boss_FallsToTheSquadTheStageLetsYouBuild_BeforeReachingIt()
+        {
+            DifficultyCurveSO curve = Track(ScriptableObject.CreateInstance<DifficultyCurveSO>());
+            StageConfigSO stage = Track(ScriptableObject.CreateInstance<StageConfigSO>());
+            StageGenerator.Fill(stage, curve, 10, new WeaponDataSO[0]);
+            int expected = Mathf.RoundToInt(StageBalance.ExpectedSquad(stage, curve.startSquad, curve.squadSurvival.Evaluate(curve.Normalize(10))));
+
+            bool won = false;
+            float seconds = 0f;
+            yield return FightStage10Boss(expected, (w, s) => { won = w; seconds = s; });
+
+            Assert.IsTrue(won, $"Uma tropa de {expected} soldados (a esperada na fase 10) derruba o boss.");
+            Assert.Less(seconds, 37.5f, "Antes de ele encostar na tropa.");
+            Assert.AreEqual(GameState.Victory, gameManager.State);
+        }
+
+        [UnityTest]
+        public IEnumerator Stage10Boss_StillBeatsTheStartingSquad_SoGrowingTheSquadMatters()
+        {
+            bool won = true;
+            float seconds = 0f;
+            yield return FightStage10Boss(10, (w, s) => { won = w; seconds = s; });
+
+            Assert.IsFalse(won, "Com só os 10 soldados iniciais o boss da fase 10 ainda vence: é preciso crescer pelos portões.");
+            Assert.Greater(seconds, 0f);
+        }
     }
 }

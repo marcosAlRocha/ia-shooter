@@ -87,110 +87,189 @@ namespace Vanguard.Tests
             return list;
         }
 
-        private int ShotsAfter(float seconds)
+        /// <summary>Faz todos os projéteis no ar terminarem o trajeto (sem acertar ninguém).</summary>
+        private static void ClearAir()
+        {
+            foreach (Projectile p in ActiveProjectiles()) p.Tick(5f);
+        }
+
+        private int VolleysAfter(float seconds)
         {
             const float DT = 0.01f;
             int steps = Mathf.RoundToInt(seconds / DT);
-            int start = shooter.ShotsFired;
+            int start = shooter.VolleysFired;
             for (int i = 0; i < steps; i++) Step(DT);
-            return shooter.ShotsFired - start;
+            return shooter.VolleysFired - start;
         }
 
         // ---------------------------------------------------------------- Cadência
 
         [UnityTest]
-        public IEnumerator Rifle_FiresAtItsRate()
+        public IEnumerator Rifle_FiresVolleysAtItsRate()
         {
-            BuildSquad(10, Weapon(4f, 10f));
+            BuildSquad(10, Weapon(4f, 1f));
             yield return null;
 
-            int shots = ShotsAfter(1f);
+            int volleys = VolleysAfter(1f);
 
-            Assert.That(shots, Is.InRange(4, 5), "4 tiros/s (o primeiro sai imediatamente).");
+            Assert.That(volleys, Is.InRange(4, 5), "4 volleys/s (o primeiro sai imediatamente).");
         }
 
         [UnityTest]
         public IEnumerator Minigun_Fires3xTheRifleRate()
         {
-            BuildSquad(10, Weapon(12f, 6f));
+            BuildSquad(10, Weapon(12f, 0.6f));
             yield return null;
 
-            int shots = ShotsAfter(1f);
+            int volleys = VolleysAfter(1f);
 
-            Assert.That(shots, Is.InRange(12, 13));
+            Assert.That(volleys, Is.InRange(12, 13));
         }
 
         [UnityTest]
-        public IEnumerator FireRate_DoesNotDependOnSquadSize()
+        public IEnumerator VolleyRate_DoesNotDependOnSquadSize()
         {
-            BuildSquad(10, Weapon(4f, 10f));
+            BuildSquad(10, Weapon(4f, 1f));
             yield return null;
-            int small = ShotsAfter(2f);
+            int small = VolleysAfter(2f);
 
             squad.SetCount(250);
-            int large = ShotsAfter(2f);
+            int large = VolleysAfter(2f);
 
             Assert.AreEqual(small, large, 1);
         }
 
-        // ---------------------------------------------------------------- Dano
+        // ---------------------------------------------------------------- Todos os soldados atiram
 
         [UnityTest]
-        public IEnumerator Damage_Above100Soldiers_IsMultipliedBySquadSize()
+        public IEnumerator EverySoldier_FiresInTheVolley()
         {
-            BuildSquad(250, Weapon(4f, 10f));
+            BuildSquad(10, Weapon(4f, 1f));
             yield return null;
+            for (int i = 0; i < 120; i++) squad.Tick(0.016f); // a formação se abre
+            ClearAir();
+            shooter.ResetWeapon(); // cooldown zerado: o próximo Tick dispara um único volley
 
-            Step(0.01f);
+            shooter.Tick(0.001f);
 
-            List<Projectile> shot = ActiveProjectiles();
-            Assert.AreEqual(1, shot.Count);
-            Assert.AreEqual(25f, shot[0].Damage, 1e-3f, "10 * (250 / 100)");
-            Assert.AreEqual(25f, shooter.CurrentProjectileDamage, 1e-3f);
+            List<Projectile> shots = ActiveProjectiles();
+            Assert.AreEqual(10, shots.Count, "Um projétil por soldado.");
+            HashSet<Vector3Int> origins = new HashSet<Vector3Int>();
+            foreach (Projectile p in shots)
+            {
+                Vector3 at = p.transform.position * 100f; // centímetros: soldados da espiral nunca coincidem
+                origins.Add(new Vector3Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y), Mathf.RoundToInt(at.z)));
+            }
+
+            Assert.AreEqual(10, origins.Count, "Cada projétil sai de um soldado diferente.");
         }
 
         [UnityTest]
-        public IEnumerator Damage_UpTo100Soldiers_IsNotMultiplied()
+        public IEnumerator With100Soldiers_AllTakeTurnsShooting()
         {
-            BuildSquad(60, Weapon(4f, 10f));
+            BuildSquad(100, Weapon(4f, 1f));
+            yield return null;
+            for (int i = 0; i < 120; i++) squad.Tick(0.016f);
+            ClearAir();
+
+            // Em alguns volleys, os muzzles passam por todos os soldados visíveis.
+            HashSet<Vector3Int> muzzles = new HashSet<Vector3Int>();
+            int volleys = Mathf.CeilToInt(100f / VolleyMath.ProjectilesPerVolley(shooter.Weapon, squad.VisibleCount)) + 1;
+            for (int v = 0; v < volleys; v++)
+            {
+                shooter.Tick(0.3f);
+                foreach (Projectile p in ActiveProjectiles())
+                {
+                    if (p.TraveledDistance < 0.001f)
+                    {
+                        Vector3 at = p.transform.position * 100f;
+                        muzzles.Add(new Vector3Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y), Mathf.RoundToInt(at.z)));
+                    }
+                }
+
+                foreach (Projectile p in ActiveProjectiles()) p.Tick(5f); // limpa o ar
+            }
+
+            Assert.AreEqual(100, muzzles.Count, "Todos os 100 soldados visíveis atiraram.");
+        }
+
+        // ---------------------------------------------------------------- Poder de fogo cresce com a tropa
+
+        [UnityTest]
+        public IEnumerator VolleyDamage_GrowsLinearlyWithTheSquad()
+        {
+            BuildSquad(10, Weapon(4f, 1f));
             yield return null;
 
-            Step(0.01f);
+            float total10 = TotalDamageOfOneVolley();
+            squad.SetCount(40);
+            float total40 = TotalDamageOfOneVolley();
+            squad.SetCount(100);
+            float total100 = TotalDamageOfOneVolley();
 
-            Assert.AreEqual(10f, ActiveProjectiles()[0].Damage, 1e-3f);
+            Assert.AreEqual(10f, total10, 1e-3f, "10 soldiers x 1 de dano");
+            Assert.AreEqual(40f, total40, 1e-3f);
+            Assert.AreEqual(100f, total100, 1e-3f);
+        }
+
+        [UnityTest]
+        public IEnumerator VolleyDamage_Above100Soldiers_KeepsGrowingLinearly()
+        {
+            BuildSquad(10, Weapon(4f, 1f));
+            yield return null;
+
+            squad.SetCount(250);
+            float total = TotalDamageOfOneVolley();
+
+            Assert.AreEqual(250f, total, 1e-2f, "250 soldiers x 1 de dano, repartido entre os projéteis.");
+            Assert.AreEqual(100, squad.VisibleCount);
+            Assert.AreEqual(250f / VolleyMath.ProjectilesPerVolley(shooter.Weapon, 100), shooter.CurrentProjectileDamage, 1e-2f,
+                "Acima do teto visual cada projétil leva activeCount/visual a mais de dano.");
+        }
+
+        private float TotalDamageOfOneVolley()
+        {
+            foreach (Projectile p in ActiveProjectiles()) p.Tick(5f); // limpa o ar (inclui o volley do frame de acomodação)
+            shooter.ResetWeapon();                                     // zera o cooldown: o próximo Tick dispara um único volley
+            shooter.Tick(0.001f);
+
+            float total = 0f;
+            foreach (Projectile p in ActiveProjectiles()) total += p.Damage;
+            foreach (Projectile p in ActiveProjectiles()) p.Tick(5f);
+            return total;
         }
 
         // ---------------------------------------------------------------- Armas
 
         [UnityTest]
-        public IEnumerator Shotgun_FiresFivePelletsInPlusMinus15Cone()
+        public IEnumerator Shotgun_EachSoldierFiresThePelletPattern_InPlusMinus15Cone()
         {
-            BuildSquad(10, Weapon(1.5f, 6f, count: 5, spread: 15f, range: 12f));
+            BuildSquad(10, Weapon(1.5f, 0.6f, count: 5, spread: 15f, range: 12f));
             yield return null;
 
-            Step(0.01f);
+            shooter.Tick(0.01f);
 
             List<Projectile> pellets = ActiveProjectiles();
-            Assert.AreEqual(5, pellets.Count);
+            Assert.AreEqual(50, pellets.Count, "10 soldiers x 5 projéteis do cone.");
 
-            List<float> angles = new List<float>();
+            Dictionary<int, int> byAngle = new Dictionary<int, int>();
             foreach (Projectile p in pellets)
             {
-                angles.Add(Mathf.Atan2(p.Direction.x, p.Direction.z) * Mathf.Rad2Deg);
+                int key = Mathf.RoundToInt(Mathf.Atan2(p.Direction.x, p.Direction.z) * Mathf.Rad2Deg * 2f); // meio grau
+                byAngle[key] = byAngle.TryGetValue(key, out int n) ? n + 1 : 1;
             }
 
-            angles.Sort();
-            float[] expected = { -15f, -7.5f, 0f, 7.5f, 15f };
-            for (int i = 0; i < 5; i++) Assert.AreEqual(expected[i], angles[i], 0.1f);
+            Assert.AreEqual(5, byAngle.Count, "Os cinco ângulos do cone.");
+            foreach (int key in new[] { -30, -15, 0, 15, 30 }) Assert.AreEqual(10, byAngle[key], $"ângulo {key / 2f}");
         }
 
         [UnityTest]
         public IEnumerator Minigun_PelletsStayWithinPlusMinus3Degrees()
         {
-            BuildSquad(10, Weapon(12f, 6f, spread: 3f, mode: SpreadMode.Random));
+            BuildSquad(10, Weapon(12f, 0.6f, spread: 3f, mode: SpreadMode.Random));
             yield return null;
 
-            ShotsAfter(0.5f);
+            VolleysAfter(0.2f);
 
             List<Projectile> shot = ActiveProjectiles();
             Assert.Greater(shot.Count, 3);
@@ -208,30 +287,32 @@ namespace Vanguard.Tests
         [UnityTest]
         public IEnumerator Rocket_DealsSplashDamageToEveryoneNearImpact()
         {
-            BuildSquad(10, Weapon(0.8f, 40f, splash: 3f, speed: 18f));
+            BuildSquad(10, Weapon(0.8f, 4f, splash: 3f, speed: 18f));
             yield return null;
-            TestTarget a = TestTarget.Create(ProjectLayers.ENEMIES, new Vector3(0f, 0f, 8f));
-            TestTarget b = TestTarget.Create(ProjectLayers.ENEMIES, new Vector3(1.8f, 0f, 8f));
+            // Alvos largos: todos os foguetes da tropa (que saem de soldados em x diferentes) acertam.
+            TestTarget a = TestTarget.Create(ProjectLayers.ENEMIES, new Vector3(0f, 0f, 8f), size: 4f);
+            TestTarget b = TestTarget.Create(ProjectLayers.ENEMIES, new Vector3(1.8f, 0f, 8f), size: 4f);
             extras.Add(a.gameObject);
             extras.Add(b.gameObject);
             yield return new WaitForFixedUpdate();
 
-            for (int i = 0; i < 60 && a.hits == 0; i++) Step(0.02f);
+            for (int i = 0; i < 60; i++) Step(0.02f); // 1,2 s: todos os foguetes do volley já chegaram
 
-            Assert.AreEqual(40f, a.damageTaken);
-            Assert.AreEqual(40f, b.damageTaken, "O vizinho a 1,8 m também leva o dano em área.");
+            Assert.Greater(a.damageTaken, 0f);
+            Assert.AreEqual(a.damageTaken, b.damageTaken, 1e-3f, "O vizinho a 1,8 m leva o mesmo dano em área.");
+            Assert.AreEqual(40f, a.damageTaken, 1e-2f, "10 foguetes x 4 = o dano de um foguete de 40 de antes.");
         }
 
         [UnityTest]
         public IEnumerator Weapon_OutOfRange_NeverHits()
         {
-            BuildSquad(10, Weapon(4f, 10f, range: 12f));
+            BuildSquad(10, Weapon(4f, 1f, range: 12f));
             yield return null;
             TestTarget far = TestTarget.Create(ProjectLayers.ENEMIES, new Vector3(0f, 0f, 20f), size: 8f);
             extras.Add(far.gameObject);
             yield return new WaitForFixedUpdate();
 
-            ShotsAfter(3f);
+            VolleysAfter(3f);
 
             Assert.AreEqual(0, far.hits);
         }
@@ -239,17 +320,17 @@ namespace Vanguard.Tests
         [UnityTest]
         public IEnumerator SetWeapon_SwitchesBehaviour()
         {
-            BuildSquad(10, Weapon(4f, 10f));
+            BuildSquad(10, Weapon(4f, 1f));
             yield return null;
 
-            WeaponDataSO shotgun = Weapon(1.5f, 6f, count: 5, spread: 15f);
+            WeaponDataSO shotgun = Weapon(1.5f, 0.6f, count: 5, spread: 15f);
             extras.Add(shotgun);
             shooter.SetWeapon(shotgun);
             int before = shooter.ShotsFired;
             Step(0.01f);
 
             Assert.AreEqual(shotgun, shooter.Weapon);
-            Assert.AreEqual(5, shooter.ShotsFired - before);
+            Assert.AreEqual(50, shooter.ShotsFired - before, "10 soldiers x 5 projéteis");
         }
 
         // ---------------------------------------------------------------- Estado do jogo
@@ -259,31 +340,31 @@ namespace Vanguard.Tests
         {
             gameManagerHost = new GameObject("GameManagerTest");
             gameManagerHost.AddComponent<GameManager>();
-            BuildSquad(10, Weapon(4f, 10f));
-            yield return null; // GameManager.Start fixa o estado inicial (Menu)
+            BuildSquad(10, Weapon(4f, 1f));
+            yield return null; // GameManager fixa o estado inicial (Menu)
 
-            Assert.AreEqual(0, ShotsAfter(0.5f));
+            Assert.AreEqual(0, VolleysAfter(0.5f));
 
             Assert.IsTrue(GameManager.Instance.SetState(GameState.Playing));
-            Assert.Greater(ShotsAfter(0.5f), 0);
+            Assert.Greater(VolleysAfter(0.5f), 0);
         }
 
         [UnityTest]
         public IEnumerator DoesNotFire_WithEmptySquad()
         {
-            BuildSquad(10, Weapon(4f, 10f));
+            BuildSquad(10, Weapon(4f, 1f));
             yield return null;
             squad.SetCount(0);
 
-            Assert.AreEqual(0, ShotsAfter(1f));
+            Assert.AreEqual(0, VolleysAfter(1f));
         }
 
-        // ---------------------------------------------------------------- Alocação
+        // ---------------------------------------------------------------- Alocação e orçamento
 
         [UnityTest]
         public IEnumerator Shooting_With100Soldiers_AllocatesNothing()
         {
-            BuildSquad(100, Weapon(12f, 6f, spread: 3f, mode: SpreadMode.Random));
+            BuildSquad(100, Weapon(12f, 0.6f, spread: 3f, mode: SpreadMode.Random));
             yield return null;
             for (int i = 0; i < 120; i++) shooter.Tick(0.016f); // aquece pool e JIT
 
@@ -292,6 +373,27 @@ namespace Vanguard.Tests
             long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
             Assert.AreEqual(0L, allocated, "SquadShooter.Tick() não pode gerar GC Alloc.");
+        }
+
+        [UnityTest]
+        public IEnumerator FullSquad_NeverExceedsTheProjectileBudget_AndNeverCreatesNewInstances()
+        {
+            WeaponDataSO minigun = Weapon(12f, 0.6f, spread: 3f, mode: SpreadMode.Random, speed: 34f);
+            BuildSquad(100, minigun);
+            yield return null;
+            GameObjectPool pool = poolHost.GetComponent<PoolManager>().Register(projectilePrefab, 1, 300);
+            int created = pool.CountAll;
+            for (int i = 0; i < 120; i++) squad.Tick(0.016f);
+
+            int peak = 0;
+            for (int i = 0; i < 400; i++) // ~8 s a 50 passos/s
+            {
+                Step(0.02f);
+                peak = Mathf.Max(peak, ActiveProjectiles().Count);
+            }
+
+            Assert.LessOrEqual(peak, VolleyMath.MAX_ACTIVE + 20, "Orçamento de projéteis no ar.");
+            Assert.AreEqual(created, pool.CountAll, "Nenhum Instantiate em combate: o pool foi dimensionado antes.");
         }
     }
 }

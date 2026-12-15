@@ -23,6 +23,9 @@ namespace Vanguard
         [Tooltip("Contador flutuante com o total real de soldados (TextMeshPro 3D).")]
         [SerializeField] private TMP_Text counterLabel;
 
+        [Tooltip("Objetos (rótulos) escondidos junto com os soldados quando a tropa não deve aparecer (menu).")]
+        [SerializeField] private GameObject[] hiddenWithSquad;
+
         [Header("Eventos publicados")]
         [Tooltip("Disparado quando o contador muda, com o novo total.")]
         [SerializeField] private IntEventSO squadCountChanged;
@@ -65,6 +68,7 @@ namespace Vanguard
         private PoolManager poolManager;
         private DragInput dragInput;
         private bool initialized;
+        private bool presentationVisible = true;
         private int activeCount;
         private int visibleCount;
         private float animTime;
@@ -73,6 +77,12 @@ namespace Vanguard
         public static SquadManager Instance { get; private set; }
 
         public int ActiveCount => activeCount;
+
+        /// <summary>A tropa (soldados e rótulos) está sendo exibida? É falso no menu.</summary>
+        public bool PresentationVisible => presentationVisible;
+
+        /// <summary>Tamanho inicial da tropa a cada fase.</summary>
+        public int StartCount => startCount;
 
         public int VisibleCount => visibleCount;
 
@@ -100,6 +110,7 @@ namespace Vanguard
             }
 
             poolManager.Register(soldierPrefab, SquadRules.VISUAL_CAP, SquadRules.VISUAL_CAP);
+            if (!presentationVisible) SetPresentationVisible(false); // rótulos também
 
             if (dragInput == null) dragInput = DragInput.Instance;
             if (dragInput != null) SnapToInput();
@@ -143,6 +154,18 @@ namespace Vanguard
             if (previous > 0 && activeCount == 0 && squadEliminated != null) squadEliminated.Raise();
         }
 
+        /// <summary>
+        /// Esvazia a tropa em silêncio (reinício de fase): devolve os soldados ao pool sem disparar
+        /// SquadEliminated. Depois chame <see cref="SetCount"/> com o tamanho inicial.
+        /// </summary>
+        public void ResetSquad()
+        {
+            SyncVisibleSoldiers(0);
+            activeCount = 0;
+            initialized = false;
+            recoil = 0f;
+        }
+
         /// <summary>Remove até <paramref name="soldiers"/> soldados e publica o dano efetivo.</summary>
         public int TakeDamage(int soldiers)
         {
@@ -178,6 +201,26 @@ namespace Vanguard
             position.y += MUZZLE_HEIGHT;
             position.z += MUZZLE_FORWARD;
             return position;
+        }
+
+        /// <summary>
+        /// Mostra ou esconde a tropa (soldados, contador e nome da arma) sem mexer nos números: no menu ela não
+        /// aparece. Soldados criados enquanto escondida já nascem escondidos.
+        /// </summary>
+        public void SetPresentationVisible(bool visible)
+        {
+            presentationVisible = visible;
+
+            for (int i = 0; i < visibleCount; i++)
+            {
+                if (soldierObjects[i] != null) soldierObjects[i].SetActive(visible);
+            }
+
+            if (hiddenWithSquad == null) return;
+            for (int i = 0; i < hiddenWithSquad.Length; i++)
+            {
+                if (hiddenWithSquad[i] != null) hiddenWithSquad[i].SetActive(visible);
+            }
         }
 
         /// <summary>Dispara o recuo procedural (chamado ao atirar).</summary>
@@ -238,6 +281,7 @@ namespace Vanguard
                 t.localRotation = Quaternion.identity;
                 soldierObjects[visibleCount] = soldier;
                 soldierTransforms[visibleCount] = t;
+                if (!presentationVisible) soldier.SetActive(false);
                 visibleCount++;
             }
 
