@@ -40,6 +40,8 @@ namespace Vanguard
         [Tooltip("Quantidade inicial de soldados.")]
         [SerializeField] private int startCount = 10;
 
+        private int startBonus;
+
         [Tooltip("Distância base da Espiral de Fermat (m).")]
         [SerializeField] private float spacing = 0.28f;
 
@@ -81,8 +83,15 @@ namespace Vanguard
         /// <summary>A tropa (soldados e rótulos) está sendo exibida? É falso no menu.</summary>
         public bool PresentationVisible => presentationVisible;
 
-        /// <summary>Tamanho inicial da tropa a cada fase.</summary>
-        public int StartCount => startCount;
+        /// <summary>Soldados extras no início de cada fase (melhoria permanente 'Tropa Inicial').</summary>
+        public int StartBonus
+        {
+            get => startBonus;
+            set => startBonus = Mathf.Max(0, value);
+        }
+
+        /// <summary>Tamanho inicial da tropa a cada fase (base + melhoria permanente).</summary>
+        public int StartCount => startCount + startBonus;
 
         public int VisibleCount => visibleCount;
 
@@ -115,7 +124,7 @@ namespace Vanguard
             if (dragInput == null) dragInput = DragInput.Instance;
             if (dragInput != null) SnapToInput();
 
-            SetCount(startCount);
+            SetCount(StartCount);
         }
 
         private void OnDestroy()

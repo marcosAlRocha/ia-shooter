@@ -92,11 +92,11 @@ namespace Vanguard
 
         // ---------------------------------------------------------------- Comandos
 
-        /// <summary>Inicia a fase guardada no save (botão JOGAR do menu).</summary>
+        /// <summary>Inicia a fase selecionada no menu (botão JOGAR).</summary>
         public void Play()
         {
             PlayerProgress progress = PlayerProgress.Instance;
-            StartStage(progress != null ? progress.CurrentStageIndex : 0);
+            StartStage(progress != null ? progress.SelectedStageIndex : 0);
         }
 
         /// <summary>Repete a fase que acabou de ser jogada.</summary>
@@ -190,7 +190,7 @@ namespace Vanguard
         private void AnnounceCurrentStage()
         {
             PlayerProgress progress = PlayerProgress.Instance;
-            int index = progress != null ? progress.CurrentStageIndex : 0;
+            int index = progress != null ? progress.SelectedStageIndex : 0;
             if (stageNumberChanged != null) stageNumberChanged.Raise(index + 1);
         }
 
@@ -225,6 +225,7 @@ namespace Vanguard
             if (progress != null)
             {
                 StageResultRules.Apply(progress.Data, won, playedIndex, runGold, catalogCount);
+                progress.SelectStage(StageSelectionRules.AfterResult(playedIndex, won, progress.CurrentStageIndex, catalogCount));
                 progress.Save();
                 total = progress.Data.gold;
             }
