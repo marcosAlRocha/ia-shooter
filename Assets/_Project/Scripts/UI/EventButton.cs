@@ -32,6 +32,7 @@ namespace Vanguard
 
         private void OnClick()
         {
+            Sfx.Play(SoundId.UiClick);
             if (channel != null) channel.Raise();
         }
     }
