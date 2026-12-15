@@ -50,6 +50,7 @@ por script, e o número do Profiler fica só como guarda. **O valor real de GC e
 ## 3. Checklist manual no aparelho (Issue 6.2)
 
 Faça num **Development Build** com **Autoconnect Profiler**, sobre a `StressScene`, depois de 14 s (a medição já está no regime de acertos).
+Como gerar e instalar o APK (`Vanguard/Build/Android (Dev + Stress)`) e usar o `adb`: ver `ANDROID_BUILD.md`.
 
 - [ ] **FPS:** o texto na tela mostra 60 estáveis; no Profiler, CPU ≤ 16,6 ms por frame, sem picos recorrentes.
 - [ ] **GC Alloc:** na janela *CPU Usage*, coluna *GC Alloc* do `PlayerLoop` em **0 B** por frame no combate (ignore o primeiro segundo da cena).
