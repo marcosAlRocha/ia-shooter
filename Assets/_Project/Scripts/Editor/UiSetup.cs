@@ -39,6 +39,7 @@ namespace Vanguard.EditorTools
             CreateEventSystem(root.transform);
             Canvas canvas = CreateCanvas(root.transform);
 
+            CreateHud(canvas.transform);
             GameObject menu = CreateMenuPanel(canvas.transform);
             GameObject victory = CreateVictoryPanel(canvas.transform, out GameObject nextButton, out TMP_Text[] victoryTexts);
             GameObject defeat = CreateDefeatPanel(canvas.transform, out TMP_Text[] defeatTexts);
@@ -69,7 +70,7 @@ namespace Vanguard.EditorTools
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[Vanguard] Setup da interface concluído (menu provisório, vitória e derrota).");
+            Debug.Log("[Vanguard] Setup da interface concluído (HUD, menu provisório, vitória e derrota).");
         }
 
         private static T Load<T>(string name) where T : Object
@@ -104,6 +105,111 @@ namespace Vanguard.EditorTools
 
             go.AddComponent<GraphicRaycaster>();
             return canvas;
+        }
+
+        // ---------------------------------------------------------------- HUD de partida (Issue 5.1)
+
+        private static readonly Color BAR_BACK = new Color(0f, 0f, 0f, 0.55f);
+        private static readonly Color PROGRESS_COLOR = new Color(0.2f, 0.75f, 1f);
+        private static readonly Color BOSS_COLOR = new Color(1f, 0.25f, 0.2f);
+        private static readonly Color GOLD_COLOR = new Color(1f, 0.85f, 0.3f);
+
+        private static void CreateHud(Transform canvas)
+        {
+            // A raiz acompanha a área segura (notch); o conteúdo fica ancorado ao topo dela.
+            GameObject safe = new GameObject("HudSafeArea", typeof(RectTransform));
+            safe.transform.SetParent(canvas, false);
+            safe.AddComponent<SafeAreaFitter>();
+
+            GameObject hudRoot = new GameObject("Hud", typeof(RectTransform));
+            hudRoot.transform.SetParent(safe.transform, false);
+            Stretch(hudRoot.GetComponent<RectTransform>());
+
+            TMP_Text stage = CreateTopText(hudRoot.transform, "StageLabel", "FASE 1", 52, TextAlignmentOptions.Left,
+                new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(360f, 80f), Color.white);
+
+            GameObject coin = new GameObject("CoinIcon", typeof(RectTransform));
+            coin.transform.SetParent(hudRoot.transform, false);
+            RectTransform coinRect = coin.GetComponent<RectTransform>();
+            coinRect.anchorMin = coinRect.anchorMax = coinRect.pivot = new Vector2(1f, 1f);
+            coinRect.anchoredPosition = new Vector2(-250f, -52f);
+            coinRect.sizeDelta = new Vector2(44f, 44f);
+            coinRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Image coinImage = coin.AddComponent<Image>();
+            coinImage.color = GOLD_COLOR;
+            coinImage.raycastTarget = false;
+
+            TMP_Text gold = CreateTopText(hudRoot.transform, "GoldLabel", "0", 56, TextAlignmentOptions.Right,
+                new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(190f, 80f), GOLD_COLOR);
+
+            GameObject progressBar = CreateBar(hudRoot.transform, "ProgressBar", PROGRESS_COLOR, 0f, out RectTransform progressFill);
+            CreateTopText(progressBar.transform, "BossTag", "BOSS", 34, TextAlignmentOptions.Right,
+                new Vector2(1f, 0f), new Vector2(0f, 8f), new Vector2(140f, 44f), BOSS_COLOR).rectTransform.pivot = new Vector2(1f, 0f);
+
+            GameObject bossBar = CreateBar(hudRoot.transform, "BossBar", BOSS_COLOR, 1f, out RectTransform bossFill);
+            bossBar.SetActive(false);
+
+            // O controlador fica no objeto da área segura (sempre ativo): ele liga e desliga o "Hud" filho e não pode se desativar.
+            HUDController hud = safe.AddComponent<HUDController>();
+            SerializedObject so = new SerializedObject(hud);
+            so.FindProperty("hudRoot").objectReferenceValue = hudRoot;
+            so.FindProperty("stageLabel").objectReferenceValue = stage;
+            so.FindProperty("goldLabel").objectReferenceValue = gold;
+            so.FindProperty("progressFill").objectReferenceValue = progressFill;
+            so.FindProperty("progressBar").objectReferenceValue = progressBar;
+            so.FindProperty("bossFill").objectReferenceValue = bossFill;
+            so.FindProperty("bossBar").objectReferenceValue = bossBar;
+            so.FindProperty("gameStateChanged").objectReferenceValue = Load<IntEventSO>("GameStateChanged");
+            so.FindProperty("stageNumberChanged").objectReferenceValue = Load<IntEventSO>("StageNumberChanged");
+            so.FindProperty("goldChanged").objectReferenceValue = Load<IntEventSO>("GoldChanged");
+            so.FindProperty("stageProgress").objectReferenceValue = Load<FloatEventSO>("StageProgress");
+            so.FindProperty("bossHealthChanged").objectReferenceValue = Load<FloatEventSO>("BossHealthChanged");
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static TMP_Text CreateTopText(Transform parent, string name, string text, float fontSize, TextAlignmentOptions alignment,
+            Vector2 anchor, Vector2 position, Vector2 size, Color color)
+        {
+            TMP_Text label = CreateText(parent, name, text, fontSize, Vector2.zero, size, color);
+            label.alignment = alignment;
+            RectTransform rect = label.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+            rect.anchoredPosition = position;
+            return label;
+        }
+
+        /// <summary>Barra horizontal sob a linha do título: fundo escuro e retângulo de preenchimento (âncora direita = valor).</summary>
+        private static GameObject CreateBar(Transform parent, string name, Color fillColor, float initial, out RectTransform fill)
+        {
+            GameObject bar = new GameObject(name, typeof(RectTransform));
+            bar.transform.SetParent(parent, false);
+            RectTransform rect = bar.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -150f);
+            rect.sizeDelta = new Vector2(840f, 36f);
+            Image back = bar.AddComponent<Image>();
+            back.color = BAR_BACK;
+            back.raycastTarget = false;
+
+            GameObject fillObject = new GameObject("Fill", typeof(RectTransform));
+            fillObject.transform.SetParent(bar.transform, false);
+            fill = fillObject.GetComponent<RectTransform>();
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = new Vector2(initial, 1f);
+            fill.offsetMin = Vector2.zero;
+            fill.offsetMax = Vector2.zero;
+            Image image = fillObject.AddComponent<Image>();
+            image.color = fillColor;
+            image.raycastTarget = false;
+            return bar;
         }
 
         // ---------------------------------------------------------------- Painéis
