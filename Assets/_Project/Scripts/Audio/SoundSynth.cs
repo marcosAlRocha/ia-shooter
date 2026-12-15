@@ -167,20 +167,26 @@ namespace Vanguard
 
         private static float[] ShotRifle(int variant)
         {
+            // Variação em escala pequena do estouro do barril (Explosion): o mesmo trio de camadas, mas curto e seco.
+            // O rifle antigo era só um "pew" agudo (5% da energia abaixo de 200 Hz); o estouro tem 71%.
             Noise noise = new Noise(100u + (uint)variant * 7919u);
-            LowPass crackFilter = new LowPass(6000f);
+            LowPass punch = new LowPass(3200f);
+            LowPass crackFilter = new LowPass(5500f);
             float phase = 0f;
-            float f0 = 1100f * (1f + 0.07f * variant);
-            const float DURATION = 0.16f;
+            float f0 = 170f * (1f + 0.06f * variant);
+            const float DURATION = 0.24f;
 
             return Finish(Build(DURATION, t =>
             {
-                phase += Sweep(f0, 160f, t, DURATION) / SAMPLE_RATE;
-                float body = Mathf.Sin(TAU * phase) * Decay(t, 28f);
+                punch.Cutoff(Sweep(3200f, 220f, t, DURATION));
+                phase += Sweep(f0, 55f, t, DURATION) / SAMPLE_RATE;
+
+                float boom = punch.Process(noise.Next()) * Decay(t, 15f);          // estouro curto (o retumbar do barril)
+                float body = Mathf.Sin(TAU * phase) * Decay(t, 18f);               // corpo grave que cai (o "sub" do barril)
                 float raw = noise.Next();
-                float crack = (raw - crackFilter.Process(raw)) * Decay(t, 70f);
-                return body * 0.8f + crack * 0.9f;
-            }), 0.85f);
+                float snap = (raw - crackFilter.Process(raw)) * Decay(t, 130f);    // estalo agudo bem seco (~8 ms)
+                return boom * 1.1f + body * 0.7f + snap * 1.0f;
+            }), 0.9f);
         }
 
         private static float[] ShotShotgun(int variant)
