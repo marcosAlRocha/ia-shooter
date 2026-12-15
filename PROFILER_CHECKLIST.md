@@ -67,7 +67,9 @@ Como gerar e instalar o APK (`Vanguard/Build/Android (Dev + Stress)`) e usar o `
 | Data | Onde | Soldados | Inimigos | FPS médio | Pior frame | GC por frame | Notas |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-15 | Editor, batch `-nographics` (frame travado em ~16,7 ms) | 100 | 50 | n/a | 17 ms | scripts do jogo 0 B; Profiler ~1,0 a 1,7 KB (inclui ~350 B de piso do Editor) | pools estáveis, ~410 objetos de pool ativos |
-| _a preencher_ | Redmi Note Pro 5G (Development Build) | 100 | 50 | | | | |
+| 2026-12-15 | **Redmi Note 13 Pro 5G** (2312DRA50G, SM7435, Android 16, 1220x2712), Development Build, `StressScene`, execução 1 (primeira logo após instalar) | 100 | 50 | **30** (33,41 ms) | 33,49 ms | 77 KB em 10 s | travada em 30 FPS: a compilação do app em segundo plano logo após a instalação e o aparelho vindo de uma sessão longa de jogo são os suspeitos; não se repetiu |
+| 2026-12-15 | idem, execuções 2 a 5 (reabrindo o app) | 100 | 50 | **60** (16,71 a 16,72 ms) | 16,8 a 25,1 ms | 76 a 90 KB em 10 s (~0,15 KB por frame) | CPU da thread principal **9,6 a 11,2 ms**, GPU **~8,1 ms**: ambos cabem em 16,6 ms, com ~35% de folga de CPU; ~419 objetos de pool ativos, pools estáveis (1200 -> 1200); bateria a ~40 °C |
+| _a preencher_ | Redmi, build de produção, jogo real em fase alta (horda x3) | 26+ | ~30 na tela | | | | medir com a fase liberada mais alta; o stress é mais pesado que o jogo real, mas não é o jogo |
 
 ## 4. Se o GC Alloc deixar de ser 0 B
 

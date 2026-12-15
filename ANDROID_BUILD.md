@@ -66,7 +66,7 @@ O build de stress é sempre assinado com a chave de debug.
    ```
 
 3. Abra o app. A `StressScene` inicia sozinha: depois de 14 s de aquecimento mede 10 s. O texto verde no canto mostra `FPS`, `GC` (bytes por 0,5 s) e `Ativos`.
-4. O resumo `[Stress] ...` (média e pior frame, bytes de GC, instâncias de pool) sai no log do aparelho:
+4. O resumo `[Stress] ...` (média e pior frame, bytes de GC, instâncias de pool e, pelo `FrameTimingManager`, **CPU da thread principal e GPU por frame**, que dizem qual dos dois é o gargalo) sai no log do aparelho:
 
    ```text
    adb logcat -s Unity
