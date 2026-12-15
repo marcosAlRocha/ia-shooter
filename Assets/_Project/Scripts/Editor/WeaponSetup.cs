@@ -215,6 +215,8 @@ namespace Vanguard.EditorTools
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 
+            ModelSkins.Apply(crate, "WeaponCrate", 180f); // a placa vermelha fica virada para a câmera
+
             GameObject labelObject = new GameObject("HealthLabel");
             labelObject.layer = crate.layer;
             labelObject.transform.SetParent(crate.transform, false);

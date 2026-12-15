@@ -191,6 +191,12 @@ namespace Vanguard.EditorTools
             so.FindProperty("concretePrefab").objectReferenceValue = Asset<GameObject>(EnemySetup.CONCRETE_PREFAB_PATH);
             so.FindProperty("cratePrefab").objectReferenceValue = Asset<GameObject>("Assets/_Project/Prefabs/Gates/WeaponCrate.prefab");
             so.FindProperty("bossPrefab").objectReferenceValue = Asset<GameObject>(BossSetup.BOSS_PREFAB_PATH);
+            SerializedProperty variants = so.FindProperty("bossVariantPrefabs");
+            variants.arraySize = BossSetup.BOSS_PREFAB_PATHS.Length;
+            for (int i = 0; i < BossSetup.BOSS_PREFAB_PATHS.Length; i++)
+            {
+                variants.GetArrayElementAtIndex(i).objectReferenceValue = Asset<GameObject>(BossSetup.BOSS_PREFAB_PATHS[i]);
+            }
             so.FindProperty("stageStarted").objectReferenceValue = Asset<GameEventSO>(EVENTS + "StageStarted.asset");
             so.FindProperty("stageProgress").objectReferenceValue = Asset<FloatEventSO>(EVENTS + "StageProgress.asset");
             so.FindProperty("stageNumberChanged").objectReferenceValue = Asset<IntEventSO>(EVENTS + "StageNumberChanged.asset");

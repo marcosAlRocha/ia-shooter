@@ -35,6 +35,8 @@ namespace Vanguard
                 errors.Add($"{name}: velocidade e multiplicadores devem ser positivos.");
             }
 
+            if (stage.bossVariant < 0 || stage.bossVariant > 2) errors.Add($"{name}: variante de boss {stage.bossVariant} inválida (0 a 2).");
+
             ValidateEvents(stage, name, errors);
             return errors.Count == before;
         }
