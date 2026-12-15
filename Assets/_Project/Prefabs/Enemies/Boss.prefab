@@ -194,6 +194,7 @@ GameObject:
   - component: {fileID: 7487993693415816191}
   - component: {fileID: 6014321746869247031}
   - component: {fileID: 4990030491847776479}
+  - component: {fileID: 2992042488614726578}
   m_Layer: 10
   m_Name: Boss
   m_TagString: Untagged
@@ -254,10 +255,26 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 2a894716e37a59248bf231d02777fbaa, type: 2}
   triggerCollider: {fileID: 6014321746869247031}
   healthLabel: {fileID: 4792262223775009921}
+  hitFlash: {fileID: 2992042488614726578}
   bossSpawned: {fileID: 11400000, guid: fb2df946f2de10a448a1c8469b103e88, type: 2}
   bossDefeated: {fileID: 11400000, guid: fcb3d960573ae67499e4683027d4cb1a, type: 2}
   bossHealthChanged: {fileID: 11400000, guid: 4e6818ae3c8da7840824f3554112a6ff, type: 2}
   goldDropped: {fileID: 11400000, guid: c30cd1b619c6cce47ab7bd80d963a1a0, type: 2}
+--- !u!114 &2992042488614726578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9146738515736457402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d34473bebb0ebc949962407e02796a52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.HitFlash
+  visualRoot: {fileID: 2916390980237929914}
+  flashMaterial: {fileID: 2100000, guid: 8091a8e2811f83244a40185296d9bd31, type: 2}
+  duration: 0.07
 --- !u!1001 &3455284939312941649
 PrefabInstance:
   m_ObjectHideFlags: 0

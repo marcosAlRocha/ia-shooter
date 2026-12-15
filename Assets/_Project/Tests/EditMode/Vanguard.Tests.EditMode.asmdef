@@ -4,6 +4,7 @@
     "references": [
         "Vanguard.Runtime",
         "Vanguard.Editor",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

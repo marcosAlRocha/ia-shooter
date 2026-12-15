@@ -16,6 +16,9 @@ namespace Vanguard
         [Tooltip("Trigger do barril (layer Obstacles).")]
         [SerializeField] private Collider triggerCollider;
 
+        [Tooltip("Flash branco ao levar tiro. Opcional.")]
+        [SerializeField] private HitFlash hitFlash;
+
         private Transform cachedTransform;
         private float health;
         private bool exploded;
@@ -71,6 +74,7 @@ namespace Vanguard
 
             health -= damage;
             if (health <= 0f) Explode();
+            else if (hitFlash != null) hitFlash.Flash();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -87,6 +91,7 @@ namespace Vanguard
 
             Vector3 center = cachedTransform.position;
             ExplosionUtility.Detonate(center, data.explosionRadius, data.explosionDamage);
+            Feedback.Explosion(center + new Vector3(0f, 0.6f, 0f), data.explosionRadius);
             HurtSquadIfInRange(center, byContact);
 
             Exploded?.Invoke(this);

@@ -193,6 +193,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6744380675786988835}
   - component: {fileID: 2002741203300769186}
+  - component: {fileID: 3806247743211440715}
   - component: {fileID: 279484050161348152}
   - component: {fileID: 8401369541445730657}
   m_Layer: 11
@@ -240,6 +241,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.6, y: 1.2, z: 1.6}
   m_Center: {x: 0, y: 0.6, z: 0}
+--- !u!114 &3806247743211440715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7342704501072739396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d34473bebb0ebc949962407e02796a52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.HitFlash
+  visualRoot: {fileID: 6906782755630548239}
+  flashMaterial: {fileID: 2100000, guid: 8091a8e2811f83244a40185296d9bd31, type: 2}
+  duration: 0.07
 --- !u!114 &279484050161348152
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -269,6 +285,7 @@ MonoBehaviour:
   maxHealth: 30
   triggerCollider: {fileID: 2002741203300769186}
   label: {fileID: 7375690410450852144}
+  hitFlash: {fileID: 3806247743211440715}
 --- !u!1001 &6364548551981818596
 PrefabInstance:
   m_ObjectHideFlags: 0

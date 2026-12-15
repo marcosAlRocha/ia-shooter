@@ -120,6 +120,7 @@ namespace Vanguard
             if (pairedGate != null) pairedGate.Consume();
 
             squad.SetCount(GateMath.Apply(operation, value, squad.ActiveCount));
+            Feedback.GateTaken(transform.position + new Vector3(0f, 1f, 0f), IsFavorable);
             return true;
         }
 

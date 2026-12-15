@@ -25,6 +25,9 @@ namespace Vanguard
         [Tooltip("Texto com a vida restante (TextMeshPro 3D). Opcional.")]
         [SerializeField] private TMP_Text healthLabel;
 
+        [Tooltip("Flash branco ao levar tiro. Opcional.")]
+        [SerializeField] private HitFlash hitFlash;
+
         [Header("Eventos publicados")]
         [Tooltip("Ouro dropado quando o inimigo morre por tiro. Opcional.")]
         [SerializeField] private IntEventSO goldDropped;
@@ -33,6 +36,10 @@ namespace Vanguard
         private float health;
         private float speedMultiplier = 1f;
         private float goldMultiplier = 1f;
+        private const float DAMAGE_POPUP_INTERVAL = 0.25f;
+
+        private float pendingDamage;
+        private float nextDamagePopup;
         private bool alive;
         private bool initialized;
 
@@ -95,6 +102,8 @@ namespace Vanguard
             speedMultiplier = newSpeedMultiplier;
             goldMultiplier = newGoldMultiplier;
             alive = true;
+            pendingDamage = 0f;
+            nextDamagePopup = 0f;
 
             if (triggerCollider != null) triggerCollider.enabled = true;
             if (contact != null)
@@ -128,6 +137,7 @@ namespace Vanguard
             if (!alive || damage <= 0f) return;
 
             health -= damage;
+            pendingDamage += damage;
             if (health <= 0f)
             {
                 health = 0f;
@@ -136,16 +146,30 @@ namespace Vanguard
             }
 
             RefreshLabel();
+            if (hitFlash != null) hitFlash.Flash();
+            FlushDamagePopup(false);
+        }
+
+        /// <summary>Mostra o dano acumulado (um número a cada 0,25 s por alvo, em vez de um por projétil).</summary>
+        private void FlushDamagePopup(bool force)
+        {
+            if (!force && Time.time < nextDamagePopup) return;
+
+            Feedback.Damage(cachedTransform.position, pendingDamage);
+            pendingDamage = 0f;
+            nextDamagePopup = Time.time + DAMAGE_POPUP_INTERVAL;
         }
 
         private void Kill()
         {
             alive = false;
 
-            if (goldDropped != null)
-            {
-                goldDropped.Raise(Mathf.RoundToInt(data.goldDrop * goldMultiplier));
-            }
+            int gold = Mathf.RoundToInt(data.goldDrop * goldMultiplier);
+            if (goldDropped != null) goldDropped.Raise(gold);
+
+            FlushDamagePopup(true);
+            Feedback.Death(cachedTransform.position);
+            Feedback.Gold(cachedTransform.position, gold);
 
             Died?.Invoke(this);
             Despawn();

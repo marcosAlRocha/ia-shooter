@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4747398690008655535}
   - component: {fileID: 5551164467593130316}
+  - component: {fileID: 8879944914215668638}
   - component: {fileID: 6068030573140788767}
   - component: {fileID: 1069615534292335599}
   m_Layer: 10
@@ -57,6 +58,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.5, y: 1.5, z: 1.5}
   m_Center: {x: 0, y: 0.75, z: 0}
+--- !u!114 &8879944914215668638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6397088490051205795}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d34473bebb0ebc949962407e02796a52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.HitFlash
+  visualRoot: {fileID: 7090818856811898611}
+  flashMaterial: {fileID: 2100000, guid: 8091a8e2811f83244a40185296d9bd31, type: 2}
+  duration: 0.07
 --- !u!114 &6068030573140788767
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87,6 +103,7 @@ MonoBehaviour:
   contact: {fileID: 6068030573140788767}
   triggerCollider: {fileID: 5551164467593130316}
   healthLabel: {fileID: 5219042380484017253}
+  hitFlash: {fileID: 8879944914215668638}
   goldDropped: {fileID: 11400000, guid: c30cd1b619c6cce47ab7bd80d963a1a0, type: 2}
 --- !u!1 &6403505157949729670
 GameObject:

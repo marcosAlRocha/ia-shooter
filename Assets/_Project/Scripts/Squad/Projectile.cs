@@ -113,8 +113,17 @@ namespace Vanguard
                 if (!ProjectileTargets.TryGet(HITS[i].collider, out IProjectileTarget target)) continue;
                 if (!target.BlocksProjectiles) continue; // atravessa (ex.: portão não evolutivo)
 
-                if (splashRadius > 0f) ExplosionUtility.Detonate(HITS[i].point, splashRadius, damage);
-                else target.ApplyProjectileDamage(damage, HITS[i].point);
+                if (splashRadius > 0f)
+                {
+                    ExplosionUtility.Detonate(HITS[i].point, splashRadius, damage);
+                    Feedback.Explosion(HITS[i].point, splashRadius);
+                }
+                else
+                {
+                    target.ApplyProjectileDamage(damage, HITS[i].point);
+                    Feedback.Impact(HITS[i].point);
+                }
+
                 return true;
             }
 
