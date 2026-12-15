@@ -58,6 +58,22 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
+  - time: 3.6
+    type: 1
+    laneX: -1.8
+    count: 5
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
   - time: 4.9
     type: 1
     laneX: 1.8
@@ -74,10 +90,10 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 5.1
+  - time: 5.8
     type: 1
-    laneX: -0.5
-    count: 6
+    laneX: -1.4
+    count: 5
     spacing: 1.2
     left:
       operation: 0
@@ -106,9 +122,9 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 7.4
+  - time: 8.3
     type: 1
-    laneX: -0.9
+    laneX: -0
     count: 5
     spacing: 1.2
     left:
@@ -138,9 +154,25 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 9.8
+  - time: 10.5
     type: 1
-    laneX: 0.9
+    laneX: 1.2
+    count: 4
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 11
+    type: 1
+    laneX: -0.2
     count: 4
     spacing: 1.2
     left:
@@ -170,9 +202,9 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 13.3
+  - time: 12.9
     type: 1
-    laneX: -0
+    laneX: -0.5
     count: 5
     spacing: 1.2
     left:
@@ -186,9 +218,9 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 15.1
+  - time: 13.4
     type: 1
-    laneX: 1.7
+    laneX: -0.7
     count: 5
     spacing: 1.2
     left:
@@ -218,6 +250,38 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
+  - time: 15.7
+    type: 1
+    laneX: 0.8
+    count: 6
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 16.3
+    type: 1
+    laneX: 0.5
+    count: 6
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
   - time: 17.6
     type: 4
     laneX: -1.7
@@ -234,10 +298,10 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 18.4
+  - time: 18.5
     type: 1
-    laneX: 0.7
-    count: 5
+    laneX: -0.5
+    count: 6
     spacing: 1.2
     left:
       operation: 0
@@ -266,10 +330,10 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 20.6
+  - time: 20.9
     type: 1
-    laneX: -0.5
-    count: 6
+    laneX: -1.3
+    count: 5
     spacing: 1.2
     left:
       operation: 0
@@ -298,9 +362,25 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 24.3
+  - time: 23.8
     type: 1
-    laneX: -1.3
+    laneX: -0.8
+    count: 5
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 24.2
+    type: 1
+    laneX: 1
     count: 5
     spacing: 1.2
     left:
@@ -330,9 +410,25 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 26.6
+  - time: 26.2
     type: 1
-    laneX: -0.8
+    laneX: 0.5
+    count: 5
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 26.8
+    type: 1
+    laneX: -0.4
     count: 5
     spacing: 1.2
     left:
@@ -362,9 +458,9 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 28.4
+  - time: 28.7
     type: 1
-    laneX: -0.2
+    laneX: 0.2
     count: 5
     spacing: 1.2
     left:
@@ -394,9 +490,9 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 31.7
+  - time: 31.2
     type: 1
-    laneX: -0
+    laneX: -1.5
     count: 5
     spacing: 1.2
     left:
@@ -410,9 +506,9 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 33.2
+  - time: 31.6
     type: 1
-    laneX: 0.7
+    laneX: -1.3
     count: 5
     spacing: 1.2
     left:
@@ -442,6 +538,54 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
+  - time: 33.9
+    type: 1
+    laneX: -1.4
+    count: 5
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 34.3
+    type: 1
+    laneX: -0
+    count: 5
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
+  - time: 35.3
+    type: 1
+    laneX: -0.5
+    count: 5
+    spacing: 1.2
+    left:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    right:
+      operation: 0
+      value: 0
+      evolvable: 0
+      stepPerHit: 0
+    weapon: {fileID: 0}
   - time: 35.7
     type: 0
     laneX: 0
@@ -458,10 +602,10 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 36.5
+  - time: 36
     type: 1
-    laneX: -1.7
-    count: 4
+    laneX: -0.6
+    count: 5
     spacing: 1.2
     left:
       operation: 0
@@ -474,10 +618,10 @@ MonoBehaviour:
       evolvable: 0
       stepPerHit: 0
     weapon: {fileID: 0}
-  - time: 38.2
+  - time: 37.4
     type: 1
-    laneX: -0
-    count: 5
+    laneX: 1.1
+    count: 6
     spacing: 1.2
     left:
       operation: 0

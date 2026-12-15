@@ -174,13 +174,23 @@ namespace Vanguard.Tests
 
                     // Linha nova da horda: precisa ficar a pelo menos 0,8 s de portões, obstáculos e caixotes.
                     waveRows++;
+
+                    // Nenhuma outra fileira de inimigos perto no tempo: senão dois inimigos ficam no mesmo lugar (visto no aparelho).
+                    int nearEnemyRows = 0;
+                    foreach (StageEvent other in stage.events)
+                    {
+                        bool otherEnemy = other.type == StageEventType.Enemy || other.type == StageEventType.ArmoredEnemy;
+                        if (otherEnemy && Mathf.Abs(other.time - e.time) < StageGenerator.HORDE_ENEMY_CLEARANCE - 0.11f) nearEnemyRows++;
+                    }
+
+                    Assert.AreEqual(1, nearEnemyRows, $"Fase {n}: fileira @ {e.time:F1}s coincide com outra fileira de inimigos (sobreposição)");
                     foreach (StageEvent other in stage.events)
                     {
                         bool blocking = other.type == StageEventType.GatePair || other.type == StageEventType.Concrete
                                         || other.type == StageEventType.Barrel || other.type == StageEventType.WeaponCrate;
                         if (!blocking) continue;
 
-                        Assert.GreaterOrEqual(Mathf.Abs(other.time - e.time), 0.8f - 0.06f,
+                        Assert.GreaterOrEqual(Mathf.Abs(other.time - e.time), StageGenerator.HORDE_GATE_CLEARANCE - 0.11f,
                             $"Fase {n}: onda @ {e.time:F1}s colada em {other.type} @ {other.time:F1}s");
                     }
                 }

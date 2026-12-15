@@ -16,8 +16,8 @@ namespace Vanguard
         /// Pool de inimigos comuns, pré-aquecido para o pior caso das hordes (ver HordeTests: pico de vivos nas fases finais),
         /// de modo que nunca haja Instantiate em combate.
         /// </summary>
-        public const int ENEMY_POOL_PREWARM = 160;
-        public const int ENEMY_POOL_MAX = 320;
+        public const int ENEMY_POOL_PREWARM = 96;
+        public const int ENEMY_POOL_MAX = 192;
 
         private const float BOSS_SPAWN_Z = 30f;
 

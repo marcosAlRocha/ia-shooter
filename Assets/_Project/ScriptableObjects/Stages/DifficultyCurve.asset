@@ -251,18 +251,27 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 1.5
+      value: 1.6
+      inSlope: 4.2105265
+      outSlope: 4.2105265
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.38
+      value: 3.2
+      inSlope: 4.2105265
+      outSlope: 2.096774
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 1
-      value: 2.5
-      inSlope: 1.5
-      outSlope: 0
+      value: 4.5
+      inSlope: 2.096774
+      outSlope: 2.096774
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
@@ -270,6 +279,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  balanceVersion: 4
+  balanceVersion: 5
   baseEventInterval: 2.6
   baseScrollSpeed: 4

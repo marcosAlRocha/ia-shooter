@@ -19,8 +19,13 @@ namespace Vanguard
 
         // Horda: corrente de ondas de inimigos à parte, com gerador de números próprio (não muda portões, obstáculos nem caixotes).
         private const float HORDE_FIRST_TIME = 3f;
-        private const float HORDE_ROW_GAP = 0.7f;
-        private const float HORDE_GATE_CLEARANCE = 0.8f;
+        private const float HORDE_ROW_GAP = 0.55f;
+        public const float HORDE_GATE_CLEARANCE = 0.35f;  // portões e obstáculos têm ~1,5 m de profundidade (~0,2 s)
+        private const float HORDE_MAX_SHIFT = 1.2f;         // quanto uma fileira pode ser adiada à procura de um horário livre
+
+        // Duas fileiras de inimigos mais perto que isto no tempo (~3 m com a rolagem das fases) se sobrepõem na tela:
+        // visto no aparelho como dois inimigos no mesmo lugar ("2299" nos rótulos de vida).
+        public const float HORDE_ENEMY_CLEARANCE = 0.4f;
         public const int HORDE_MAX_PER_ROW = 7;
 
         /// <summary>Preenche <paramref name="stage"/> (sem tocar em nome nem em manualOverride).</summary>
@@ -81,8 +86,8 @@ namespace Vanguard
         // ---------------------------------------------------------------- Horda
 
         /// <summary>
-        /// Ondas de inimigos de 1 ou mais fileiras (alguns segundos entre ondas, 0,7 s entre fileiras). Não encosta nos portões,
-        /// obstáculos e caixotes: uma onda que cairia perto de um deles é adiada.
+        /// Ondas de inimigos de 1 ou mais fileiras (alguns segundos entre ondas, 0,55 s entre fileiras). Não encosta nos portões,
+        /// obstáculos, caixotes nem em outras fileiras de inimigos: uma fileira que cairia perto é adiada um pouco ou descartada.
         /// </summary>
         private static void AddHordeWaves(StageConfigSO stage, DifficultyCurveSO curve, float t01, int stageNumber, float first, float last)
         {
@@ -99,8 +104,9 @@ namespace Vanguard
 
                 for (int row = 0; row < rows; row++)
                 {
-                    float at = ClearOfObstacles(stage, time + row * HORDE_ROW_GAP);
-                    if (at >= last) break;
+                    // Sem horário livre perto, a fileira é descartada (empurrar sempre para depois a jogava para além do fim
+                    // nas fases altas, onde portões e obstáculos já ocupam boa parte da linha do tempo).
+                    if (!TryFindFreeTime(stage, time + row * HORDE_ROW_GAP, out float at) || at >= last) continue;
                     AddEnemies(stage, rng, Round1(at), false, perRow);
                 }
 
@@ -108,21 +114,28 @@ namespace Vanguard
             }
         }
 
-        private static float ClearOfObstacles(StageConfigSO stage, float time)
+        /// <summary>
+        /// Procura um horário livre a partir de <paramref name="desired"/>, adiando no máximo <see cref="HORDE_MAX_SHIFT"/>.
+        /// Livre = longe de portões, obstáculos e caixotes (<see cref="HORDE_GATE_CLEARANCE"/>) e de outras fileiras de inimigos
+        /// (<see cref="HORDE_ENEMY_CLEARANCE"/>, senão dois inimigos ficam no mesmo lugar). O tempo só avança, então termina sempre
+        /// (uma versão anterior repetia "enquanto mexer" e travou por arredondamento de float).
+        /// </summary>
+        private static bool TryFindFreeTime(StageConfigSO stage, float desired, out float found)
         {
-            // O tempo só avança (no máximo uma passada por evento bloqueador), então termina sempre. Uma versão anterior
-            // repetia "enquanto mexer" e travava por arredondamento de float (|e.time - (e.time + 0,8)| dava 0,79999995 < 0,8).
-            for (int pass = 0; pass < stage.events.Count + 1; pass++)
+            float time = desired;
+            for (int pass = 0; pass <= stage.events.Count; pass++)
             {
                 bool moved = false;
                 for (int i = 0; i < stage.events.Count; i++)
                 {
                     StageEvent e = stage.events[i];
+                    bool enemy = e.type == StageEventType.Enemy || e.type == StageEventType.ArmoredEnemy;
                     bool blocking = e.type == StageEventType.GatePair || e.type == StageEventType.Concrete
                                     || e.type == StageEventType.Barrel || e.type == StageEventType.WeaponCrate;
-                    if (!blocking || Mathf.Abs(e.time - time) >= HORDE_GATE_CLEARANCE) continue;
+                    float clearance = enemy ? HORDE_ENEMY_CLEARANCE : HORDE_GATE_CLEARANCE;
+                    if (!(blocking || enemy) || Mathf.Abs(e.time - time) >= clearance) continue;
 
-                    float candidate = e.time + HORDE_GATE_CLEARANCE;
+                    float candidate = e.time + clearance;
                     if (candidate > time + 1e-3f)
                     {
                         time = candidate;
@@ -130,10 +143,17 @@ namespace Vanguard
                     }
                 }
 
-                if (!moved) break;
+                if (!moved)
+                {
+                    found = time;
+                    return time - desired <= HORDE_MAX_SHIFT;
+                }
+
+                if (time - desired > HORDE_MAX_SHIFT) break;
             }
 
-            return time;
+            found = desired;
+            return false;
         }
 
         // ---------------------------------------------------------------- Eventos
