@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3190290706662931192}
   - component: {fileID: 6276498728425322884}
   - component: {fileID: 614858138225039645}
+  - component: {fileID: 2685643477215392220}
   m_Layer: 0
   m_Name: MainCamera
   m_TagString: MainCamera
@@ -123,3 +124,17 @@ MonoBehaviour:
   maxOffset: 0.3
   decayPerSecond: 2.4
   frequency: 26
+--- !u!114 &2685643477215392220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2886031506973548985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58b5831a09f863489d1852117515f50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.CameraAspectFitter
+  sideMargin: 0.4
+  focusGroundZ: 0
