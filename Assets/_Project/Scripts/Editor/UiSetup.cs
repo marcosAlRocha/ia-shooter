@@ -195,8 +195,9 @@ namespace Vanguard.EditorTools
                 new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(190f, 80f), GOLD_COLOR);
 
             GameObject progressBar = CreateBar(hudRoot.transform, "ProgressBar", PROGRESS_COLOR, 0f, out RectTransform progressFill);
+            // Sob a barra, no canto direito: acima dela a etiqueta colidia com o número de ouro quando ele pulsa (até 2x, visto no aparelho, Issue 6.8).
             CreateTopText(progressBar.transform, "BossTag", "BOSS", 34, TextAlignmentOptions.Right,
-                new Vector2(1f, 0f), new Vector2(0f, 8f), new Vector2(140f, 44f), BOSS_COLOR).rectTransform.pivot = new Vector2(1f, 0f);
+                new Vector2(1f, 0f), new Vector2(0f, -20f), new Vector2(140f, 44f), BOSS_COLOR).rectTransform.pivot = new Vector2(1f, 1f);
 
             GameObject bossBar = CreateBar(hudRoot.transform, "BossBar", BOSS_COLOR, 1f, out RectTransform bossFill);
             bossBar.SetActive(false);

@@ -89,6 +89,79 @@ namespace Vanguard.Tests
             }
         }
 
+        // ---------------------------------------------------------------- Layout do HUD em unidades do canvas
+
+        /// <summary>
+        /// Retângulo de um elemento do HUD em unidades do canvas, a partir das âncoras, pivôs e tamanhos, com o HUD ocupando a tela
+        /// de referência (1080x1920). Independe da tela do teste (em lote ela é paisagem) e do SafeAreaFitter.
+        /// </summary>
+        private static Rect CanvasRect(RectTransform element, RectTransform hudRoot)
+        {
+            if (element == hudRoot) return new Rect(0f, 0f, 1080f, 1920f);
+
+            Rect parent = CanvasRect((RectTransform)element.parent, hudRoot);
+            Vector2 min = element.anchorMin;
+            Vector2 max = element.anchorMax;
+
+            if (min != max)
+            {
+                // Esticado: a âncora define a caixa e os offsets recuam as bordas.
+                float x0 = parent.x + parent.width * min.x + element.offsetMin.x;
+                float y0 = parent.y + parent.height * min.y + element.offsetMin.y;
+                float x1 = parent.x + parent.width * max.x + element.offsetMax.x;
+                float y1 = parent.y + parent.height * max.y + element.offsetMax.y;
+                return Rect.MinMaxRect(x0, y0, x1, y1);
+            }
+
+            Vector2 anchor = new Vector2(parent.x + parent.width * min.x, parent.y + parent.height * min.y);
+            Vector2 position = anchor + element.anchoredPosition;
+            Vector2 size = element.sizeDelta;
+            return new Rect(position.x - element.pivot.x * size.x, position.y - element.pivot.y * size.y, size.x, size.y);
+        }
+
+        [Test]
+        public void Hud_BossTag_DoesNotOverlapTheGoldCounter_NotEvenWhenItPulses()
+        {
+            // Visto no aparelho: a etiqueta BOSS ficava em cima do número de ouro quando ele pulsa (HUDController: escala 1 + punch,
+            // até 2x, a partir do canto superior direito: cresce para a esquerda e para baixo). Mede-se o pico, não o repouso.
+            const float PUNCH_MAX_SCALE = 2f;
+
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainScene.unity", OpenSceneMode.Single);
+            HUDController hud = Object.FindFirstObjectByType<HUDController>(FindObjectsInactive.Include);
+            Assert.NotNull(hud);
+
+            RectTransform hudRoot = null;
+            RectTransform boss = null;
+            RectTransform gold = null;
+            foreach (TMP_Text label in hud.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (label.name == "BossTag") boss = label.rectTransform;
+                if (label.name == "GoldLabel") gold = label.rectTransform;
+            }
+
+            Assert.NotNull(boss, "BossTag");
+            Assert.NotNull(gold, "GoldLabel");
+            hudRoot = (RectTransform)gold.parent;
+            Assert.AreEqual("Hud", hudRoot.name);
+
+            Rect resting = CanvasRect(gold, hudRoot);
+            Rect peak = Rect.MinMaxRect(resting.xMax - resting.width * PUNCH_MAX_SCALE, resting.yMax - resting.height * PUNCH_MAX_SCALE,
+                resting.xMax, resting.yMax);
+
+            Assert.IsFalse(CanvasRect(boss, hudRoot).Overlaps(peak),
+                $"a etiqueta BOSS {CanvasRect(boss, hudRoot)} fica sob o contador de ouro no pico do pulso {peak}");
+
+            // O próprio teste: com a geometria antiga (etiqueta acima da barra), a sobreposição TEM de ser detectada.
+            Vector2 savedPosition = boss.anchoredPosition;
+            Vector2 savedPivot = boss.pivot;
+            boss.pivot = new Vector2(1f, 0f);
+            boss.anchoredPosition = new Vector2(0f, 8f);
+            bool oldLayoutDetected = CanvasRect(boss, hudRoot).Overlaps(peak);
+            boss.pivot = savedPivot;
+            boss.anchoredPosition = savedPosition;
+            Assert.IsTrue(oldLayoutDetected, "o teste não detecta a sobreposição da geometria antiga: não protege nada");
+        }
+
         [Test]
         public void GameplayHud_KeepsFixedSizes_BecauseItUpdatesEveryFrame()
         {
