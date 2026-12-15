@@ -143,8 +143,10 @@ namespace Vanguard.EditorTools
             CanvasScaler scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080f, 1920f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            // Expand: o canvas tem pelo menos 1080x1920 em qualquer proporção, então nada é cortado nas laterais em
+            // telas altas (20:9) nem em cima e embaixo em telas largas. Com MatchWidthOrHeight 0,5 a largura útil
+            // caía abaixo de 1080 em telas altas (Issue 6.5).
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             go.AddComponent<GraphicRaycaster>();
             return canvas;
