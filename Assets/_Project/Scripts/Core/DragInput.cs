@@ -1,11 +1,19 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace Vanguard
 {
     /// <summary>
-    /// Lê drag horizontal de mouse (Editor) ou toque (aparelho) pelo binding genérico Pointer
-    /// e expõe a posição X alvo da tropa, limitada à pista. Sem inércia e sem alocação por frame.
+    /// Lê o arraste horizontal de toque (aparelho) ou de mouse (Editor) e expõe a posição X alvo da tropa, limitada à pista.
+    /// Sem inércia e sem alocação por frame.
+    /// <para>
+    /// O arraste é dirigido pelo ESTADO atual dos dispositivos a cada frame, não por eventos de "começou" e "soltou". A versão
+    /// anterior dependia desses eventos e podia ficar morta (reportado no aparelho, Issue 6.9): um toque capturado pelo sistema
+    /// (gesto de borda) que nunca avisa que soltou deixava o estado preso, e o dedo seguinte era ignorado até reiniciar o app.
+    /// Agora vale o toque MAIS RECENTE que ainda está em andamento (um toque preso é superado por um dedo novo), a posição é lida
+    /// no mesmo frame em que é usada (sem salto no primeiro frame) e perder o foco solta o arrasto.
+    /// </para>
     /// </summary>
     public sealed class DragInput : MonoBehaviour
     {
@@ -21,9 +29,12 @@ namespace Vanguard
         [Tooltip("Disparado quando o jogador começa a arrastar durante a partida (a dica de arraste usa).")]
         [SerializeField] private GameEventSO dragStarted;
 
+        private const int NO_POINTER = int.MinValue;
+        private const int MOUSE_POINTER = -1;
+
         private readonly HorizontalDragProcessor processor = new HorizontalDragProcessor();
-        private InputAction pressAction;
-        private InputAction positionAction;
+        private int trackedPointer = NO_POINTER;
+        private double trackedStartTime = double.NaN;
 
         public static DragInput Instance { get; private set; }
 
@@ -57,11 +68,6 @@ namespace Vanguard
 
             Instance = this;
             TargetX = Mathf.Clamp(startX, -laneLimitX, laneLimitX);
-
-            pressAction = new InputAction("Press", InputActionType.Button, "<Pointer>/press");
-            positionAction = new InputAction("Position", InputActionType.Value, "<Pointer>/position");
-            pressAction.started += OnPressStarted;
-            pressAction.canceled += OnPressCanceled;
         }
 
         /// <summary>Recentraliza a tropa (reinício de fase).</summary>
@@ -70,58 +76,99 @@ namespace Vanguard
             TargetX = Mathf.Clamp(startX, -laneLimitX, laneLimitX);
         }
 
-        private void OnEnable()
-        {
-            if (pressAction == null) return;
-            pressAction.Enable();
-            positionAction.Enable();
-        }
-
         private void OnDisable()
         {
-            if (pressAction == null) return;
-            pressAction.Disable();
-            positionAction.Disable();
-            processor.End();
+            Release();
         }
 
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
-            if (pressAction == null) return;
+        }
 
-            pressAction.started -= OnPressStarted;
-            pressAction.canceled -= OnPressCanceled;
-            pressAction.Dispose();
-            positionAction.Dispose();
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            // Ao voltar de outro app o sistema pode ter ficado com o dedo: recomeça do zero, sem herdar estado.
+            if (!hasFocus) Release();
         }
 
         private void Update()
         {
-            if (!processor.IsDragging) return;
+            bool pressed = TryReadPointer(out int pointer, out double startTime, out float x);
 
-            if (!ControlEnabled)
+            if (!ControlEnabled || !pressed)
             {
-                processor.End(); // o estado mudou no meio do arrasto (ex.: fim de fase): solta
+                // Fora da partida ou sem dedo na tela: solta, sem guardar nada do toque anterior.
+                Release();
+                return;
+            }
+
+            // Dedo novo (ou outro toque que passou a valer): recomeça a partir da posição ATUAL, sem salto.
+            if (!processor.IsDragging || pointer != trackedPointer || startTime != trackedStartTime)
+            {
+                processor.Begin(x);
+                trackedPointer = pointer;
+                trackedStartTime = startTime;
+                if (dragStarted != null) dragStarted.Raise();
                 return;
             }
 
             float worldPerPixel = worldUnitsPerScreenWidth / Mathf.Max(1, Screen.width);
-            float delta = processor.Move(positionAction.ReadValue<Vector2>().x, worldPerPixel);
+            float delta = processor.Move(x, worldPerPixel);
             TargetX = Mathf.Clamp(TargetX + delta, -laneLimitX, laneLimitX);
         }
 
-        private void OnPressStarted(InputAction.CallbackContext context)
-        {
-            if (!ControlEnabled) return;
-
-            processor.Begin(positionAction.ReadValue<Vector2>().x);
-            if (dragStarted != null) dragStarted.Raise();
-        }
-
-        private void OnPressCanceled(InputAction.CallbackContext context)
+        private void Release()
         {
             processor.End();
+            trackedPointer = NO_POINTER;
+            trackedStartTime = double.NaN;
+        }
+
+        /// <summary>
+        /// Lê o toque em andamento mais recente (o que começou por último) ou, sem toque, o mouse com o botão esquerdo pressionado.
+        /// Percorre os dez toques por índice: nenhuma alocação.
+        /// </summary>
+        private static bool TryReadPointer(out int pointer, out double startTime, out float x)
+        {
+            pointer = NO_POINTER;
+            startTime = 0.0;
+            x = 0f;
+
+            Touchscreen touchscreen = Touchscreen.current;
+            if (touchscreen != null)
+            {
+                var touches = touchscreen.touches;
+                bool found = false;
+                for (int i = 0; i < touches.Count; i++)
+                {
+                    TouchControl touch = touches[i];
+                    if (!touch.isInProgress) continue;
+
+                    double started = touch.startTime.ReadValue();
+                    int id = touch.touchId.ReadValue();
+                    // Mais recente vence; no empate, o de maior id. Um toque preso (que nunca terminou) perde para um dedo novo.
+                    if (found && (started < startTime || (started == startTime && id <= pointer))) continue;
+
+                    found = true;
+                    pointer = id;
+                    startTime = started;
+                    x = touch.position.x.ReadValue();
+                }
+
+                if (found) return true;
+            }
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.isPressed)
+            {
+                pointer = MOUSE_POINTER;
+                startTime = 0.0;
+                x = mouse.position.x.ReadValue();
+                return true;
+            }
+
+            return false;
         }
     }
 }
