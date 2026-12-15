@@ -99,6 +99,9 @@ namespace Vanguard.EditorTools
             meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             meshRenderer.receiveShadows = false;
 
+            // Modelo low-poly do Blender (180 triângulos, Vertex Colors) no lugar da cápsula placeholder.
+            ModelSkins.Apply(soldier, "Soldier");
+
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(soldier, SOLDIER_PREFAB_PATH);
             Object.DestroyImmediate(soldier);
             return prefab;

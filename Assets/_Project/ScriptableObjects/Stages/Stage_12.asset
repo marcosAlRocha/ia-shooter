@@ -24,6 +24,7 @@ MonoBehaviour:
   enemySpeedMultiplier: 1.19
   goldMultiplier: 1.76
   bossHealthMultiplier: 34.84
+  bossVariant: 0
   events:
   - time: 2
     type: 0

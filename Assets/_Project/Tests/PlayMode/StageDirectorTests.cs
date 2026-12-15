@@ -333,5 +333,93 @@ namespace Vanguard.Tests
 
             Assert.AreEqual(0L, allocated);
         }
+
+        // ---------------------------------------------------------------- Variantes de boss
+
+        private StageDirector CreateDirectorWithBossVariants(GameObject[] variants)
+        {
+            GameObject host = Track(new GameObject("StageDirectorVariantsTest"));
+            host.SetActive(false);
+            StageDirector variantDirector = host.AddComponent<StageDirector>();
+            variantDirector.Configure(gatePrefab, enemyPrefab, armoredPrefab, barrelPrefab, concretePrefab, cratePrefab,
+                bossPrefab, variants);
+            host.SetActive(true);
+            return variantDirector;
+        }
+
+        private GameObject[] CreateThreeBossVariants()
+        {
+            BossDataSO data = Track(ScriptableObject.CreateInstance<BossDataSO>());
+            data.baseHealth = 100f;
+            return new[] { CreateBossPrefab(data), CreateBossPrefab(data), CreateBossPrefab(data) };
+        }
+
+        [UnityTest]
+        public IEnumerator BossVariant_PicksTheModelOfTheStage()
+        {
+            GameObject[] variants = CreateThreeBossVariants();
+            StageDirector variantDirector = CreateDirectorWithBossVariants(variants);
+            yield return null;
+
+            StageConfigSO stage = Stage(Event(1f, StageEventType.Boss));
+            stage.bossVariant = 2;
+            variantDirector.BeginStage(stage);
+            variantDirector.Tick(2f);
+
+            Assert.AreEqual(0, Active(variants[0]));
+            Assert.AreEqual(0, Active(variants[1]));
+            Assert.AreEqual(1, Active(variants[2]), "variante 2 (Colossus)");
+            Assert.AreEqual(0, Active(bossPrefab), "o prefab padrão não é usado quando há variantes");
+        }
+
+        [UnityTest]
+        public IEnumerator BossVariant_EachIndexSpawnsItsOwnPrefab()
+        {
+            GameObject[] variants = CreateThreeBossVariants();
+            StageDirector variantDirector = CreateDirectorWithBossVariants(variants);
+            yield return null;
+
+            for (int v = 0; v < 3; v++)
+            {
+                StageConfigSO stage = Stage(Event(0.5f, StageEventType.Boss));
+                stage.bossVariant = v;
+                variantDirector.BeginStage(stage);
+                variantDirector.Tick(1f);
+
+                Assert.AreEqual(1, Active(variants[v]), $"variante {v}");
+                foreach (BossController boss in UnityEngine.Object.FindObjectsByType<BossController>(FindObjectsSortMode.None))
+                {
+                    if (boss.gameObject.activeInHierarchy) Pool.Release(boss.gameObject);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BossVariant_WithoutVariantPrefabs_FallsBackToTheDefaultBoss()
+        {
+            yield return null; // o diretor do SetUp não tem variantes
+            StageConfigSO stage = Stage(Event(0.5f, StageEventType.Boss));
+            stage.bossVariant = 2;
+
+            director.BeginStage(stage);
+            director.Tick(1f);
+
+            Assert.AreEqual(1, Active(bossPrefab));
+        }
+
+        [UnityTest]
+        public IEnumerator BossVariant_OutOfRange_FallsBackToTheDefaultBoss()
+        {
+            GameObject[] variants = CreateThreeBossVariants();
+            StageDirector variantDirector = CreateDirectorWithBossVariants(variants);
+            yield return null;
+            StageConfigSO stage = Stage(Event(0.5f, StageEventType.Boss));
+            stage.bossVariant = 9;
+
+            variantDirector.BeginStage(stage);
+            variantDirector.Tick(1f);
+
+            Assert.AreEqual(1, Active(bossPrefab));
+        }
     }
 }

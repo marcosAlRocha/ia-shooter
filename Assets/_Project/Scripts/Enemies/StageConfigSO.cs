@@ -44,6 +44,9 @@ namespace Vanguard
         [Tooltip("Multiplicador da vida base do boss (BossDataSO.baseHealth).")]
         [Min(0.1f)] public float bossHealthMultiplier = 1f;
 
+        [Tooltip("Modelo do boss: 0 = Brute, 1 = Tank, 2 = Colossus (fases-marco).")]
+        [Range(0, 2)] public int bossVariant;
+
         [Header("Eventos (ordenados por tempo)")]
         public List<StageEvent> events = new List<StageEvent>();
 

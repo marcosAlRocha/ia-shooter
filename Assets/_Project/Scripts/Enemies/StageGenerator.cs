@@ -64,6 +64,9 @@ namespace Vanguard
             float bossHealth = StageBalance.BossHealth(squad, curve.soldierDps, killSeconds);
             stage.bossHealthMultiplier = Round2(Mathf.Max(0.1f, bossHealth / curve.bossReferenceHealth));
 
+            // Brute nas primeiras fases, Tank no meio, Colossus nas fases-marco.
+            stage.bossVariant = stage.isMilestone ? 2 : (t01 < 0.4f ? 0 : 1);
+
             stage.events.Add(new StageEvent { time = Round1(bossTime), type = StageEventType.Boss });
             stage.SortEvents();
         }

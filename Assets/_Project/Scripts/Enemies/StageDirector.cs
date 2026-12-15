@@ -33,6 +33,9 @@ namespace Vanguard
         [SerializeField] private GameObject cratePrefab;
         [SerializeField] private GameObject bossPrefab;
 
+        [Tooltip("Boss por variante da fase (0 = Brute, 1 = Tank, 2 = Colossus). Vazio = usa o bossPrefab.")]
+        [SerializeField] private GameObject[] bossVariantPrefabs;
+
         [Header("Eventos publicados")]
         [Tooltip("Disparado ao iniciar a fase.")]
         [SerializeField] private GameEventSO stageStarted;
@@ -89,8 +92,9 @@ namespace Vanguard
 
         /// <summary>Injeta dependências antes do Start (testes e montagem por código).</summary>
         public void Configure(GameObject gate, GameObject enemy, GameObject armored, GameObject barrel,
-            GameObject concrete, GameObject crate, GameObject boss)
+            GameObject concrete, GameObject crate, GameObject boss, GameObject[] bossVariants = null)
         {
+            bossVariantPrefabs = bossVariants;
             gatePrefab = gate;
             enemyPrefab = enemy;
             armoredPrefab = armored;
@@ -171,6 +175,10 @@ namespace Vanguard
             Register(concretePrefab, 8, 32);
             Register(cratePrefab, 4, 16);
             Register(bossPrefab, 1, 2);
+            if (bossVariantPrefabs != null)
+            {
+                for (int i = 0; i < bossVariantPrefabs.Length; i++) Register(bossVariantPrefabs[i], 1, 2);
+            }
         }
 
         private void Register(GameObject prefab, int prewarm, int max)
@@ -267,12 +275,25 @@ namespace Vanguard
             }
         }
 
+        /// <summary>Prefab do boss da fase atual: a variante escolhida pelo StageConfigSO, ou o prefab padrão.</summary>
+        private GameObject BossPrefabForStage()
+        {
+            int variant = current != null ? current.bossVariant : 0;
+            if (bossVariantPrefabs != null && variant >= 0 && variant < bossVariantPrefabs.Length && bossVariantPrefabs[variant] != null)
+            {
+                return bossVariantPrefabs[variant];
+            }
+
+            return bossPrefab;
+        }
+
         private void SpawnBoss()
         {
-            if (bossPrefab == null || bossSpawned) return;
+            GameObject prefab = BossPrefabForStage();
+            if (prefab == null || bossSpawned) return;
 
             Vector3 position = new Vector3(0f, 0f, BOSS_SPAWN_Z);
-            GameObject instance = poolManager.Get(bossPrefab, position, Quaternion.identity);
+            GameObject instance = poolManager.Get(prefab, position, Quaternion.identity);
             if (BossController.TryGet(instance, out BossController boss))
             {
                 bossSpawned = true;

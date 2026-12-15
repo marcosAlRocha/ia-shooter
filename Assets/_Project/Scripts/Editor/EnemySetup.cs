@@ -47,8 +47,8 @@ namespace Vanguard.EditorTools
             Material barrelMaterial = WeaponSetup.CreateMaterial("Assets/_Project/Materials/Barrel.mat",
                 "Universal Render Pipeline/Lit", new Color(1f, 0.42f, 0.05f));
 
-            CreateEnemyPrefab(COMMON_PREFAB_PATH, common, commonMaterial, 0.9f);
-            CreateEnemyPrefab(ARMORED_PREFAB_PATH, armored, armoredMaterial, 1.5f);
+            CreateEnemyPrefab(COMMON_PREFAB_PATH, common, commonMaterial, 0.9f, "Zombie");
+            CreateEnemyPrefab(ARMORED_PREFAB_PATH, armored, armoredMaterial, 1.5f, "ZombieArmored");
             CreateConcretePrefab(concrete, concreteMaterial);
             CreateBarrelPrefab(barrel, barrelMaterial);
 
@@ -116,12 +116,13 @@ namespace Vanguard.EditorTools
             return label;
         }
 
-        private static void CreateEnemyPrefab(string path, EnemyDataSO data, Material material, float size)
+        private static void CreateEnemyPrefab(string path, EnemyDataSO data, Material material, float size, string modelName)
         {
             GameObject enemy = CreateBody(System.IO.Path.GetFileNameWithoutExtension(path), PrimitiveType.Cube,
                 ProjectLayers.ENEMIES, material, new Vector3(size, size, size), 0f);
             BoxCollider box = enemy.GetComponent<BoxCollider>();
             TextMeshPro label = AddLabel(enemy, size + 0.6f, 6f);
+            ModelSkins.Apply(enemy, modelName, 180f); // o zumbi olha para a tropa (-Z)
 
             ContactDamage contact = enemy.AddComponent<ContactDamage>();
             SerializedObject contactSo = new SerializedObject(contact);
@@ -155,6 +156,7 @@ namespace Vanguard.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             obstacle.AddComponent<LaneMover>(); // estático na pista: só acompanha a rolagem do mundo
+            ModelSkins.Apply(obstacle, "ConcreteBlock", 180f); // faixas de alerta viradas para a câmera
 
             PrefabUtility.SaveAsPrefabAsset(obstacle, CONCRETE_PREFAB_PATH);
             Object.DestroyImmediate(obstacle);
@@ -166,10 +168,10 @@ namespace Vanguard.EditorTools
                 material, new Vector3(0.9f, 0.8f, 0.9f), 0f);
             barrel.tag = ProjectSetup.TAG_BARREL;
             BoxCollider box = barrel.GetComponent<BoxCollider>();
-            // O cilindro primitivo tem altura 2*scale.y (1,6 m aqui); sobe o visual e o trigger para apoiar no chão.
-            barrel.transform.Find("Visual").localPosition = new Vector3(0f, 0.8f, 0f);
-            box.center = new Vector3(0f, 0.8f, 0f);
-            box.size = new Vector3(0.9f, 1.6f, 0.9f);
+            // Trigger do tamanho do modelo do barril (0,9 m de largura x 1,2 m de altura, apoiado no chão).
+            box.center = new Vector3(0f, 0.6f, 0f);
+            box.size = new Vector3(0.9f, 1.2f, 0.9f);
+            ModelSkins.Apply(barrel, "Barrel", 180f);
 
             ExplosiveBarrel explosive = barrel.AddComponent<ExplosiveBarrel>();
             SerializedObject so = new SerializedObject(explosive);

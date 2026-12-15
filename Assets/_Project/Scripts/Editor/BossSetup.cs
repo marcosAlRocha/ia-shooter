@@ -12,7 +12,17 @@ namespace Vanguard.EditorTools
     /// </summary>
     public static class BossSetup
     {
+        /// <summary>Variante 0 (Brute). As variantes 1 (Tank) e 2 (Colossus) estão em <see cref="BOSS_PREFAB_PATHS"/>.</summary>
         public const string BOSS_PREFAB_PATH = "Assets/_Project/Prefabs/Enemies/Boss.prefab";
+
+        public static readonly string[] BOSS_PREFAB_PATHS =
+        {
+            BOSS_PREFAB_PATH,
+            "Assets/_Project/Prefabs/Enemies/Boss_Tank.prefab",
+            "Assets/_Project/Prefabs/Enemies/Boss_Colossus.prefab"
+        };
+
+        private static readonly string[] BOSS_MODELS = { "Boss_Brute", "Boss_Tank", "Boss_Colossus" };
         private const string BOSS_DATA_PATH = "Assets/_Project/ScriptableObjects/Enemies/Boss_Default.asset";
         private const string BOSS_MATERIAL_PATH = "Assets/_Project/Materials/Boss.mat";
         private const string EVENTS = "Assets/_Project/ScriptableObjects/Events/";
@@ -20,6 +30,7 @@ namespace Vanguard.EditorTools
         private const float WIDTH = BossController.LANE_HALF_WIDTH * 2f;
         private const float HEIGHT = 2.5f;
         private const float DEPTH = 2f;
+        private const float LABEL_HEIGHT = 4.4f; // acima da cabeça do Colossus
 
         [MenuItem("Vanguard/Setup/Boss")]
         public static void Apply()
@@ -34,14 +45,14 @@ namespace Vanguard.EditorTools
             Material material = WeaponSetup.CreateMaterial(BOSS_MATERIAL_PATH, "Universal Render Pipeline/Lit",
                 new Color(0.35f, 0.1f, 0.5f));
 
-            CreatePrefab(data, material);
+            for (int i = 0; i < BOSS_PREFAB_PATHS.Length; i++) CreatePrefab(data, material, BOSS_PREFAB_PATHS[i], BOSS_MODELS[i]);
             AssetDatabase.SaveAssets();
             Debug.Log("[Vanguard] Setup do boss concluído (BossDataSO, material, prefab).");
         }
 
-        private static void CreatePrefab(BossDataSO data, Material material)
+        private static void CreatePrefab(BossDataSO data, Material material, string prefabPath, string modelName)
         {
-            GameObject boss = new GameObject("Boss");
+            GameObject boss = new GameObject(System.IO.Path.GetFileNameWithoutExtension(prefabPath));
             boss.layer = LayerMask.NameToLayer(ProjectLayers.ENEMIES);
 
             GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -64,7 +75,7 @@ namespace Vanguard.EditorTools
             GameObject labelObject = new GameObject("HealthLabel");
             labelObject.layer = boss.layer;
             labelObject.transform.SetParent(boss.transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, HEIGHT + 0.9f, 0f);
+            labelObject.transform.localPosition = new Vector3(0f, LABEL_HEIGHT, 0f);
             labelObject.transform.localRotation = Quaternion.Euler(50f, 0f, 0f);
             TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
             label.text = "0";
@@ -86,7 +97,9 @@ namespace Vanguard.EditorTools
             so.FindProperty("goldDropped").objectReferenceValue = AssetDatabase.LoadAssetAtPath<IntEventSO>(EVENTS + "GoldDropped.asset");
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            PrefabUtility.SaveAsPrefabAsset(boss, BOSS_PREFAB_PATH);
+            ModelSkins.Apply(boss, modelName, 180f); // o boss encara a tropa
+
+            PrefabUtility.SaveAsPrefabAsset(boss, prefabPath);
             Object.DestroyImmediate(boss);
         }
     }
