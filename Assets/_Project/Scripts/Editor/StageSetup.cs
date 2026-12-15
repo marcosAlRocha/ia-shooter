@@ -19,6 +19,7 @@ namespace Vanguard.EditorTools
         private const string SCENE_PATH = "Assets/_Project/Scenes/MainScene.unity";
         private const string EVENTS = "Assets/_Project/ScriptableObjects/Events/";
         private const string WEAPONS = "Assets/_Project/ScriptableObjects/Weapons/";
+        private const string UPGRADE_CONFIG = "Assets/_Project/ScriptableObjects/Economy/UpgradeConfig.asset";
         private const string MANAGERS_ROOT = "--- Managers ---";
         private const string DEMO_ROOT = "--- Demo ---";
 
@@ -127,7 +128,25 @@ namespace Vanguard.EditorTools
 
             SerializedObject progressSo = new SerializedObject(progress);
             progressSo.FindProperty("catalog").objectReferenceValue = catalog;
+            progressSo.FindProperty("upgrades").objectReferenceValue = Asset<UpgradeConfigSO>(UPGRADE_CONFIG);
             progressSo.ApplyModifiedPropertiesWithoutUndo();
+
+            MenuFlowController menu = Object.FindFirstObjectByType<MenuFlowController>();
+            if (menu == null)
+            {
+                GameObject go = new GameObject("MenuFlowController");
+                go.transform.SetParent(managers.transform, false);
+                menu = go.AddComponent<MenuFlowController>();
+            }
+
+            SerializedObject menuSo = new SerializedObject(menu);
+            menuSo.FindProperty("catalog").objectReferenceValue = catalog;
+            menuSo.FindProperty("upgrades").objectReferenceValue = Asset<UpgradeConfigSO>(UPGRADE_CONFIG);
+            menuSo.FindProperty("requestStageStep").objectReferenceValue = Asset<IntEventSO>(EVENTS + "RequestStageStep.asset");
+            menuSo.FindProperty("requestBuyUpgrade").objectReferenceValue = Asset<IntEventSO>(EVENTS + "RequestBuyUpgrade.asset");
+            menuSo.FindProperty("stageNumberChanged").objectReferenceValue = Asset<IntEventSO>(EVENTS + "StageNumberChanged.asset");
+            menuSo.FindProperty("menuStateChanged").objectReferenceValue = Asset<MenuStateEventSO>(EVENTS + "MenuState.asset");
+            menuSo.ApplyModifiedPropertiesWithoutUndo();
 
             StageFlowController flow = Object.FindFirstObjectByType<StageFlowController>();
             if (flow == null)

@@ -16,6 +16,7 @@ namespace Vanguard.EditorTools
         private const string MANAGERS_ROOT = "--- Managers ---";
         private const string ECONOMY_FOLDER = "Assets/_Project/ScriptableObjects/Economy";
         private const string GOLD_CONFIG_PATH = ECONOMY_FOLDER + "/GoldConfig.asset";
+        private const string UPGRADE_CONFIG_PATH = ECONOMY_FOLDER + "/UpgradeConfig.asset";
 
         // Nome do asset -> tipo do canal.
         private static readonly (string name, System.Type type)[] EVENTS =
@@ -38,6 +39,9 @@ namespace Vanguard.EditorTools
             ("RequestRetry", typeof(GameEventSO)),
             ("RequestMenu", typeof(GameEventSO)),
             ("RequestRestartFromStart", typeof(GameEventSO)),
+            ("RequestStageStep", typeof(IntEventSO)),
+            ("RequestBuyUpgrade", typeof(IntEventSO)),
+            ("MenuState", typeof(MenuStateEventSO)),
             ("StageProgress", typeof(FloatEventSO)),
             ("BossHealthChanged", typeof(FloatEventSO)),
         };
@@ -47,6 +51,7 @@ namespace Vanguard.EditorTools
         {
             EnsureEvents();
             EnsureGoldConfig();
+            EnsureUpgradeConfig();
             InstallManagers();
             AssetDatabase.SaveAssets();
             Debug.Log("[Vanguard] Setup do Core concluído (eventos + GameManager + PoolManager).");
@@ -81,6 +86,19 @@ namespace Vanguard.EditorTools
 
             // Só na criação: ajustes manuais do designer nunca são sobrescritos.
             AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<GoldConfigSO>(), GOLD_CONFIG_PATH);
+        }
+
+        private static void EnsureUpgradeConfig()
+        {
+            if (!AssetDatabase.IsValidFolder(ECONOMY_FOLDER))
+            {
+                AssetDatabase.CreateFolder("Assets/_Project/ScriptableObjects", "Economy");
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<UpgradeConfigSO>(UPGRADE_CONFIG_PATH) != null) return;
+
+            // Só na criação: ajustes manuais de custo e efeito nunca são sobrescritos.
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<UpgradeConfigSO>(), UPGRADE_CONFIG_PATH);
         }
 
         private static T LoadEvent<T>(string name) where T : ScriptableObject

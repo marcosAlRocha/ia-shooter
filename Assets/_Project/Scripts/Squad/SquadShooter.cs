@@ -48,7 +48,16 @@ namespace Vanguard
 
         /// <summary>Dano de cada projétil do próximo volley, com a tropa atual.</summary>
         public float CurrentProjectileDamage =>
-            weapon == null || squad == null ? 0f : VolleyMath.DamagePerProjectile(weapon, squad.ActiveCount, squad.VisibleCount);
+            weapon == null || squad == null ? 0f : VolleyMath.DamagePerProjectile(weapon, squad.ActiveCount, squad.VisibleCount) * FirePowerMultiplier;
+
+        /// <summary>Multiplicador de dano da melhoria permanente 'Poder de Fogo' (1 = sem bônus).</summary>
+        public float FirePowerMultiplier
+        {
+            get => firePowerMultiplier;
+            set => firePowerMultiplier = Mathf.Max(0f, value);
+        }
+
+        private float firePowerMultiplier = 1f;
 
         private void Awake()
         {
@@ -150,7 +159,7 @@ namespace Vanguard
             GameObject prefab = PrefabFor(weapon);
             int pellets = Mathf.Max(1, weapon.projectileCount);
             int total = VolleyMath.ProjectilesPerVolley(weapon, squad.VisibleCount);
-            float damage = VolleyMath.DamagePerProjectile(weapon, squad.ActiveCount, squad.VisibleCount);
+            float damage = VolleyMath.DamagePerProjectile(weapon, squad.ActiveCount, squad.VisibleCount) * firePowerMultiplier;
 
             squad.TriggerRecoil();
             VolleysFired++;

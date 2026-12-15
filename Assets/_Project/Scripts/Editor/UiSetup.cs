@@ -40,7 +40,8 @@ namespace Vanguard.EditorTools
             Canvas canvas = CreateCanvas(root.transform);
 
             CreateHud(canvas.transform);
-            GameObject menu = CreateMenuPanel(canvas.transform);
+            GameObject menu = CreateMenuPanel(canvas.transform, out MainMenuUpgrades.UpgradeRow[] upgradeRows,
+                out Button previousStage, out Button nextStage, out TMP_Text menuGold, out TMP_Text menuStageCount);
             GameObject victory = CreateVictoryPanel(canvas.transform, out GameObject nextButton, out TMP_Text[] victoryTexts);
             GameObject defeat = CreateDefeatPanel(canvas.transform, out TMP_Text[] defeatTexts);
             TMP_Text menuStage = menu.transform.Find("StageLabel").GetComponent<TMP_Text>();
@@ -66,11 +67,34 @@ namespace Vanguard.EditorTools
             so.FindProperty("gameStateChanged").objectReferenceValue = Load<IntEventSO>("GameStateChanged");
             so.FindProperty("stageNumberChanged").objectReferenceValue = Load<IntEventSO>("StageNumberChanged");
             so.FindProperty("stageResult").objectReferenceValue = Load<StageResultEventSO>("StageResult");
+            so.FindProperty("menuStateChanged").objectReferenceValue = Load<MenuStateEventSO>("MenuState");
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Ouro, seleção de fase e melhorias do menu.
+            MainMenuUpgrades menuUpgrades = menu.AddComponent<MainMenuUpgrades>();
+            SerializedObject menuSo = new SerializedObject(menuUpgrades);
+            menuSo.FindProperty("goldLabel").objectReferenceValue = menuGold;
+            menuSo.FindProperty("stageCountLabel").objectReferenceValue = menuStageCount;
+            menuSo.FindProperty("previousStageButton").objectReferenceValue = previousStage;
+            menuSo.FindProperty("nextStageButton").objectReferenceValue = nextStage;
+            menuSo.FindProperty("menuStateChanged").objectReferenceValue = Load<MenuStateEventSO>("MenuState");
+            SerializedProperty rowsProp = menuSo.FindProperty("rows");
+            rowsProp.arraySize = upgradeRows.Length;
+            for (int i = 0; i < upgradeRows.Length; i++)
+            {
+                SerializedProperty row = rowsProp.GetArrayElementAtIndex(i);
+                row.FindPropertyRelative("type").intValue = upgradeRows[i].type;
+                row.FindPropertyRelative("levelLabel").objectReferenceValue = upgradeRows[i].levelLabel;
+                row.FindPropertyRelative("effectLabel").objectReferenceValue = upgradeRows[i].effectLabel;
+                row.FindPropertyRelative("costLabel").objectReferenceValue = upgradeRows[i].costLabel;
+                row.FindPropertyRelative("buyButton").objectReferenceValue = upgradeRows[i].buyButton;
+                row.FindPropertyRelative("effectFormat").stringValue = upgradeRows[i].effectFormat;
+            }
+            menuSo.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log("[Vanguard] Setup da interface concluído (HUD, menu provisório, vitória e derrota).");
+            Debug.Log("[Vanguard] Setup da interface concluído (HUD, tela inicial, vitória e derrota).");
         }
 
         private static T Load<T>(string name) where T : Object
@@ -214,18 +238,85 @@ namespace Vanguard.EditorTools
 
         // ---------------------------------------------------------------- Painéis
 
-        private static GameObject CreateMenuPanel(Transform canvas)
+        private static GameObject CreateMenuPanel(Transform canvas, out MainMenuUpgrades.UpgradeRow[] rows,
+            out Button previousStage, out Button nextStage, out TMP_Text goldLabel, out TMP_Text stageCount)
         {
             GameObject panel = CreatePanel(canvas, "MenuPanel");
-            CreateText(panel.transform, "Title", "PROJECT VANGUARD", 96, new Vector2(0f, 520f), new Vector2(1000f, 160f), Color.white);
-            CreateText(panel.transform, "StageLabel", "FASE 1", 72, new Vector2(0f, 280f), new Vector2(800f, 120f), new Color(1f, 0.85f, 0.3f));
-            CreateButton(panel.transform, "PlayButton", "JOGAR", new Vector2(0f, -80f), new Vector2(560f, 170f), GREEN, "RequestPlay");
+            CreateText(panel.transform, "Title", "PROJECT VANGUARD", 96, new Vector2(0f, 800f), new Vector2(1000f, 140f), Color.white);
+            goldLabel = CreateText(panel.transform, "GoldLabel", "OURO 0", 64, new Vector2(0f, 690f), new Vector2(800f, 100f), new Color(1f, 0.85f, 0.3f));
+
+            // Seleção de fase: setas e rótulo central (o texto "FASE n" é do EndOfStageUI).
+            previousStage = CreateStepButton(panel.transform, "PreviousStageButton", "<", new Vector2(-340f, 540f), -1);
+            nextStage = CreateStepButton(panel.transform, "NextStageButton", ">", new Vector2(340f, 540f), 1);
+            CreateText(panel.transform, "StageLabel", "FASE 1", 72, new Vector2(0f, 560f), new Vector2(520f, 110f), Color.white);
+            stageCount = CreateText(panel.transform, "StageCount", "1 / 30", 34, new Vector2(0f, 480f), new Vector2(760f, 56f), new Color(0.75f, 0.8f, 0.9f));
+
+            rows = new[]
+            {
+                CreateUpgradeRow(panel.transform, "TROPA INICIAL", 0, 270f, "{0} soldados no início"),
+                CreateUpgradeRow(panel.transform, "PODER DE FOGO", 1, 70f, "+{0}% de dano"),
+                CreateUpgradeRow(panel.transform, "GANHOS DE OURO", 2, -130f, "+{0}% de ouro")
+            };
+
+            CreateButton(panel.transform, "PlayButton", "JOGAR", new Vector2(0f, -430f), new Vector2(560f, 170f), GREEN, "RequestPlay");
 
             // Recomeçar da fase 1: botão próprio (com confirmação), tratado pelo EndOfStageUI.
             GameObject restart = CreateButton(panel.transform, "RestartButton", "RECOMEÇAR DA FASE 1",
-                new Vector2(0f, -330f), new Vector2(760f, 120f), GRAY, null);
+                new Vector2(0f, -660f), new Vector2(760f, 120f), GRAY, null);
             restart.transform.Find("Label").GetComponent<TMP_Text>().fontSize = 40f;
             return panel;
+        }
+
+        private static Button CreateStepButton(Transform parent, string name, string text, Vector2 position, int delta)
+        {
+            GameObject go = CreateButton(parent, name, text, position, new Vector2(140f, 140f), BLUE, null);
+            AddIntRelay(go, "RequestStageStep", delta);
+            return go.GetComponent<Button>();
+        }
+
+        /// <summary>Linha de melhoria: nome, nível, efeito e botão de compra com o custo.</summary>
+        private static MainMenuUpgrades.UpgradeRow CreateUpgradeRow(Transform parent, string title, int type, float y, string effectFormat)
+        {
+            GameObject row = new GameObject("Upgrade_" + title.Replace(' ', '_'), typeof(RectTransform));
+            row.transform.SetParent(parent, false);
+            RectTransform rect = row.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(0f, y);
+            rect.sizeDelta = new Vector2(960f, 170f);
+            Image back = row.AddComponent<Image>();
+            back.color = new Color(1f, 1f, 1f, 0.08f);
+            back.raycastTarget = false;
+
+            TMP_Text name = CreateText(row.transform, "Name", title, 44, new Vector2(-250f, 38f), new Vector2(440f, 60f), Color.white);
+            name.alignment = TextAlignmentOptions.Left;
+            TMP_Text level = CreateText(row.transform, "Level", "Nv 0", 40, new Vector2(110f, 38f), new Vector2(170f, 60f), new Color(1f, 0.85f, 0.3f));
+            level.alignment = TextAlignmentOptions.Left;
+            TMP_Text effect = CreateText(row.transform, "Effect", "", 36, new Vector2(-250f, -34f), new Vector2(440f, 60f), new Color(0.75f, 0.8f, 0.9f));
+            effect.alignment = TextAlignmentOptions.Left;
+
+            GameObject buy = CreateButton(row.transform, "BuyButton", "0", new Vector2(330f, 0f), new Vector2(280f, 130f), GREEN, null);
+            AddIntRelay(buy, "RequestBuyUpgrade", type);
+            TMP_Text cost = buy.transform.Find("Label").GetComponent<TMP_Text>();
+            cost.fontSize = 52f;
+
+            return new MainMenuUpgrades.UpgradeRow
+            {
+                type = type,
+                levelLabel = level,
+                effectLabel = effect,
+                costLabel = cost,
+                buyButton = buy.GetComponent<Button>(),
+                effectFormat = effectFormat
+            };
+        }
+
+        private static void AddIntRelay(GameObject button, string eventName, int value)
+        {
+            IntEventButton relay = button.AddComponent<IntEventButton>();
+            SerializedObject so = new SerializedObject(relay);
+            so.FindProperty("channel").objectReferenceValue = Load<IntEventSO>(eventName);
+            so.FindProperty("value").intValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static GameObject CreateVictoryPanel(Transform canvas, out GameObject nextButton, out TMP_Text[] texts)

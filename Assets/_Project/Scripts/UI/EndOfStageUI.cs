@@ -6,8 +6,8 @@ namespace Vanguard
 {
     /// <summary>
     /// Telas do fluxo: menu provisório, vitória e derrota. Só escuta Event Channels (estado do jogo,
-    /// número da fase e resultado); os botões usam <see cref="EventButton"/>. A tela inicial definitiva
-    /// (esquadrão parado e melhorias) é da Issue 5.2.
+    /// número da fase e resultado); os botões usam <see cref="EventButton"/>. Ouro, seleção de fase e
+    /// melhorias do menu ficam no <see cref="MainMenuUpgrades"/>.
     /// </summary>
     public sealed class EndOfStageUI : MonoBehaviour
     {
@@ -47,6 +47,9 @@ namespace Vanguard
         [SerializeField] private IntEventSO stageNumberChanged;
         [SerializeField] private StageResultEventSO stageResult;
 
+        [Tooltip("Estado da tela inicial: define se o botão de recomeçar aparece (só depois da fase 1 liberada).")]
+        [SerializeField] private MenuStateEventSO menuStateChanged;
+
         private const string RESTART_TEXT = "RECOMEÇAR DA FASE 1";
         private const string CONFIRM_TEXT = "TOQUE DE NOVO PARA CONFIRMAR";
 
@@ -59,6 +62,7 @@ namespace Vanguard
             if (gameStateChanged != null) gameStateChanged.RegisterListener(OnStateChanged);
             if (stageNumberChanged != null) stageNumberChanged.RegisterListener(OnStageNumber);
             if (stageResult != null) stageResult.RegisterListener(OnStageResult);
+            if (menuStateChanged != null) menuStateChanged.RegisterListener(OnMenuState);
             ShowOnly(null);
         }
 
@@ -68,6 +72,7 @@ namespace Vanguard
             if (gameStateChanged != null) gameStateChanged.UnregisterListener(OnStateChanged);
             if (stageNumberChanged != null) stageNumberChanged.UnregisterListener(OnStageNumber);
             if (stageResult != null) stageResult.UnregisterListener(OnStageResult);
+            if (menuStateChanged != null) menuStateChanged.UnregisterListener(OnMenuState);
         }
 
         private void Update()
@@ -118,10 +123,13 @@ namespace Vanguard
         private void OnStageNumber(int number)
         {
             if (menuStageLabel != null) menuStageLabel.SetText("FASE {0}", number);
-
-            // Só faz sentido recomeçar se já se passou da fase 1.
-            if (restartButton != null) restartButton.gameObject.SetActive(number > 1);
             CancelConfirm();
+        }
+
+        private void OnMenuState(MenuState state)
+        {
+            // Só faz sentido recomeçar se já se passou da fase 1 (a liberada, não a selecionada).
+            if (restartButton != null) restartButton.gameObject.SetActive(state.unlockedStage > 1);
         }
 
         private void OnStageResult(StageResult result)
