@@ -65,13 +65,13 @@ namespace Vanguard
 
         [Header("Horda (corrente de ondas de inimigos, independente dos portões)")]
         [Tooltip("Segundos entre uma onda e a seguinte (menor = mais inimigos).")]
-        public AnimationCurve hordeInterval = AnimationCurve.Linear(0f, 5f, 1f, 3f);
+        public AnimationCurve hordeInterval = AnimationCurve.Linear(0f, 2.5f, 1f, 1.8f);
 
         [Tooltip("Inimigos por fileira de uma onda (no máximo 7 por fileira, que é o que cabe na pista).")]
-        public AnimationCurve hordeGroupSize = AnimationCurve.Linear(0f, 3f, 1f, 6f);
+        public AnimationCurve hordeGroupSize = AnimationCurve.Linear(0f, 5f, 1f, 7f);
 
         [Tooltip("Fileiras por onda (a parte fracionária vira probabilidade: 1,8 dá 1 ou 2 fileiras).")]
-        public AnimationCurve hordeRows = AnimationCurve.Linear(0f, 1f, 1f, 2f);
+        public AnimationCurve hordeRows = AnimationCurve.Linear(0f, 1f, 1f, 2.5f);
 
         [Tooltip("Versão dos valores de balanceamento deste asset. Se for menor que a do código, o Setup/Stages " +
                  "restaura os padrões novos (ApplyBalanceDefaults). Ajustes manuais valem até a próxima versão.")]
@@ -85,7 +85,7 @@ namespace Vanguard
         [Min(0.1f)] public float baseScrollSpeed = 4f;
 
         /// <summary>Versão atual dos padrões de balanceamento (v2: tropa esperada realista, ~20% do melhor caso na fase 10).</summary>
-        public const int CURRENT_BALANCE_VERSION = 3;
+        public const int CURRENT_BALANCE_VERSION = 4;
 
         /// <summary>Restaura os padrões de balanceamento do boss (não mexe em semente, duração nem curvas de inimigos).</summary>
         public void ApplyBalanceDefaults()
@@ -96,9 +96,9 @@ namespace Vanguard
             milestoneBossFactor = 1.3f;
             squadSurvival = DefaultSquadSurvival();
             bossKillSeconds = AnimationCurve.Linear(0f, 8f, 1f, 11.5f);
-            hordeInterval = AnimationCurve.Linear(0f, 5f, 1f, 3f);
-            hordeGroupSize = AnimationCurve.Linear(0f, 3f, 1f, 6f);
-            hordeRows = AnimationCurve.Linear(0f, 1f, 1f, 2f);
+            hordeInterval = AnimationCurve.Linear(0f, 2.5f, 1f, 1.8f);
+            hordeGroupSize = AnimationCurve.Linear(0f, 5f, 1f, 7f);
+            hordeRows = AnimationCurve.Linear(0f, 1f, 1f, 2.5f);
             balanceVersion = CURRENT_BALANCE_VERSION;
         }
 

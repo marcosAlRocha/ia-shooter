@@ -14,8 +14,8 @@ namespace Vanguard.Tests
         private const string CURVE_PATH = "Assets/_Project/ScriptableObjects/Stages/DifficultyCurve.asset";
         private const string ENEMY_PATH = "Assets/_Project/ScriptableObjects/Enemies/Enemy_Common.asset";
 
-        // Pré-aquecimento do pool de inimigos comuns no StageDirector (RegisterPools).
-        private const int ENEMY_POOL_PREWARM = 96;
+        // Pré-aquecimento do pool de inimigos comuns no StageDirector (RegisterPools): a mesma constante, para nunca divergirem.
+        private const int ENEMY_POOL_PREWARM = StageDirector.ENEMY_POOL_PREWARM;
 
         private DifficultyCurveSO curve;
         private DifficultyCurveSO baseline;
