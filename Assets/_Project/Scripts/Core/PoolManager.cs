@@ -31,6 +31,28 @@ namespace Vanguard
 
         public static PoolManager Instance { get; private set; }
 
+        /// <summary>Instâncias criadas em todos os pools (ativas + inativas). Se crescer durante o combate, houve Instantiate.</summary>
+        public int TotalInstances
+        {
+            get
+            {
+                int total = 0;
+                foreach (KeyValuePair<GameObject, GameObjectPool> entry in poolsByPrefab) total += entry.Value.CountAll;
+                return total;
+            }
+        }
+
+        /// <summary>Instâncias ativas (em uso) em todos os pools. Sem alocação.</summary>
+        public int TotalActive
+        {
+            get
+            {
+                int total = 0;
+                foreach (KeyValuePair<GameObject, GameObjectPool> entry in poolsByPrefab) total += entry.Value.CountActive;
+                return total;
+            }
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

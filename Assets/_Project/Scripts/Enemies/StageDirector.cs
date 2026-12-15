@@ -169,8 +169,9 @@ namespace Vanguard
         private void RegisterPools()
         {
             Register(gatePrefab, 16, 64);
-            Register(enemyPrefab, 32, 128);
-            Register(armoredPrefab, 8, 32);
+            // Pré-aquecer o pior caso (cena de stress: 50 inimigos vivos) para nunca haver Instantiate em combate.
+            Register(enemyPrefab, 64, 128);
+            Register(armoredPrefab, 16, 32);
             Register(barrelPrefab, 8, 32);
             Register(concretePrefab, 8, 32);
             Register(cratePrefab, 4, 16);
