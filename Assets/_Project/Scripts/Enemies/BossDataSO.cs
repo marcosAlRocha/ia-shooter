@@ -13,7 +13,14 @@ namespace Vanguard
         [Min(1f)] public float baseHealth = 500f;
 
         [Tooltip("Velocidade de avanço em direção à tropa (m/s), somada à rolagem do mundo.")]
-        [Min(0f)] public float approachSpeed = 0.8f;
+        [Min(0f)] public float approachSpeed = DEFAULT_APPROACH_SPEED;
+
+        /// <summary>
+        /// Velocidade padrão de avanço (m/s). O boss nasce logo acima do que aparece na tela, então aparece já na entrada;
+        /// a 1,0 m/s ele leva ~19 s da zona de tiro até a tropa. (Antes 0,8 m/s, com o boss nascendo fora da tela.)
+        /// </summary>
+        public const float DEFAULT_APPROACH_SPEED = 1.0f;
+        public const float PREVIOUS_APPROACH_SPEED = 0.8f;
 
         [Tooltip("Ouro pago ao derrotar o boss, antes do multiplicador da fase.")]
         [Min(0)] public int goldReward = 50;

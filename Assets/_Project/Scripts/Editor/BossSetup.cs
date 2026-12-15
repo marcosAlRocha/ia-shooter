@@ -42,6 +42,13 @@ namespace Vanguard.EditorTools
                 AssetDatabase.CreateAsset(data, BOSS_DATA_PATH); // só na criação: ajustes manuais são preservados
             }
 
+            // Migra o padrão antigo (0,8 m/s) para o novo; um valor ajustado à mão é preservado.
+            if (Mathf.Approximately(data.approachSpeed, BossDataSO.PREVIOUS_APPROACH_SPEED))
+            {
+                data.approachSpeed = BossDataSO.DEFAULT_APPROACH_SPEED;
+                EditorUtility.SetDirty(data);
+            }
+
             Material material = WeaponSetup.CreateMaterial(BOSS_MATERIAL_PATH, "Universal Render Pipeline/Lit",
                 new Color(0.35f, 0.1f, 0.5f));
 

@@ -236,6 +236,9 @@
 - **Labels:** `gameplay`, `quality`, `priority:high`
 - **Subtasks:** boss nasce e desce de modo a aparecer logo e não ser atingido antes; revisar vida e velocidade do boss; mais inimigos por fase sem quebrar o teto de projéteis e os pools; teste em aparelho.
 
+### Issue 6.8: Menus e Telas de Fim de Fase Cortados em Telas Altas *(nova, do teste em aparelho)*
+- **Labels:** `bug`, `ui`, `priority:high`
+- **Subtasks:** textos de menu, vitória e derrota com ajuste automático de tamanho (o título do menu passava da largura); teste que mede o texto renderizado; conferir no aparelho com captura de tela.
 ### Issue 6.9: Arraste Parou de Responder no Meio da Partida *(nova, do teste em aparelho)*
 - **Labels:** `bug`, `core`, `priority:high`
 - **Subtasks:** arraste dirigido pelo estado atual dos toques a cada frame (auto-recuperável), o toque mais recente vence um toque preso, testes de toque que reproduzem o problema, conferir no aparelho.

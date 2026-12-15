@@ -31,6 +31,7 @@
 
 # Builds / crash
 *.apk
+/Builds/
 *.aab
 *.unitypackage
 *.app
