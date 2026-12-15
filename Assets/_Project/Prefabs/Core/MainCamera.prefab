@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 799220530992938404}
   - component: {fileID: 3190290706662931192}
   - component: {fileID: 6276498728425322884}
+  - component: {fileID: 614858138225039645}
   m_Layer: 0
   m_Name: MainCamera
   m_TagString: MainCamera
@@ -107,3 +108,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.CameraFollowZ
   target: {fileID: 0}
   offsetZ: -13.5
+--- !u!114 &614858138225039645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2886031506973548985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4445bddfacb8e04fb1a9a938aabc590, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.CameraShake
+  maxOffset: 0.3
+  decayPerSecond: 2.4
+  frequency: 26

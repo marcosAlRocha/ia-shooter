@@ -123,6 +123,7 @@ namespace Vanguard.EditorTools
             BoxCollider box = enemy.GetComponent<BoxCollider>();
             TextMeshPro label = AddLabel(enemy, size + 0.6f, 6f);
             ModelSkins.Apply(enemy, modelName, 180f); // o zumbi olha para a tropa (-Z)
+            HitFlash enemyFlash = ModelSkins.AddHitFlash(enemy);
 
             ContactDamage contact = enemy.AddComponent<ContactDamage>();
             SerializedObject contactSo = new SerializedObject(contact);
@@ -136,6 +137,7 @@ namespace Vanguard.EditorTools
             so.FindProperty("contact").objectReferenceValue = contact;
             so.FindProperty("triggerCollider").objectReferenceValue = box;
             so.FindProperty("healthLabel").objectReferenceValue = label;
+            so.FindProperty("hitFlash").objectReferenceValue = enemyFlash;
             so.FindProperty("goldDropped").objectReferenceValue = AssetDatabase.LoadAssetAtPath<IntEventSO>(GOLD_EVENT_PATH);
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -172,9 +174,11 @@ namespace Vanguard.EditorTools
             box.center = new Vector3(0f, 0.6f, 0f);
             box.size = new Vector3(0.9f, 1.2f, 0.9f);
             ModelSkins.Apply(barrel, "Barrel", 180f);
+            HitFlash barrelFlash = ModelSkins.AddHitFlash(barrel);
 
             ExplosiveBarrel explosive = barrel.AddComponent<ExplosiveBarrel>();
             SerializedObject so = new SerializedObject(explosive);
+            so.FindProperty("hitFlash").objectReferenceValue = barrelFlash;
             so.FindProperty("data").objectReferenceValue = data;
             so.FindProperty("triggerCollider").objectReferenceValue = box;
             so.ApplyModifiedPropertiesWithoutUndo();

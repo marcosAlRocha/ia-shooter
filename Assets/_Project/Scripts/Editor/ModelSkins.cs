@@ -12,6 +12,7 @@ namespace Vanguard.EditorTools
     public static class ModelSkins
     {
         public const string MATERIAL_PATH = "Assets/_Project/Materials/VertexColor.mat";
+        public const string FLASH_MATERIAL_PATH = "Assets/_Project/Materials/VertexColorFlash.mat";
         public const string SHADER_NAME = "Vanguard/VertexColorLit";
 
         public static string ModelPath(string modelName)
@@ -41,6 +42,42 @@ namespace Vanguard.EditorTools
             material.enableInstancing = true; // CLAUDE.md §3.6
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        /// <summary>Material claro do flash de acerto: o mesmo shader com o tint multiplicado. Cria se não existir.</summary>
+        public static Material EnsureFlashMaterial()
+        {
+            Material flash = AssetDatabase.LoadAssetAtPath<Material>(FLASH_MATERIAL_PATH);
+            Shader shader = Shader.Find(SHADER_NAME);
+            if (shader == null) return flash;
+
+            if (flash == null)
+            {
+                flash = new Material(shader);
+                AssetDatabase.CreateAsset(flash, FLASH_MATERIAL_PATH);
+            }
+
+            flash.shader = shader;
+            flash.SetColor("_Tint", new Color(3f, 3f, 3f, 1f)); // estoura o albedo para quase branco
+            flash.enableInstancing = true; // CLAUDE.md §3.6
+            EditorUtility.SetDirty(flash);
+            return flash;
+        }
+
+        /// <summary>Adiciona (ou reaproveita) o HitFlash no objeto raiz, apontando para o filho Visual.</summary>
+        public static HitFlash AddHitFlash(GameObject root)
+        {
+            Material flash = EnsureFlashMaterial();
+            if (flash == null) return null;
+
+            HitFlash component = root.GetComponent<HitFlash>();
+            if (component == null) component = root.AddComponent<HitFlash>();
+
+            SerializedObject so = new SerializedObject(component);
+            so.FindProperty("visualRoot").objectReferenceValue = root.transform.Find("Visual");
+            so.FindProperty("flashMaterial").objectReferenceValue = flash;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return component;
         }
 
         /// <summary>Adiciona um modelo decorativo (cone, barreira) como filho de <paramref name="parent"/>. Sem colisor.</summary>

@@ -98,6 +98,11 @@ namespace Vanguard.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             ModelSkins.Apply(boss, modelName, 180f); // o boss encara a tropa
+            HitFlash bossFlash = ModelSkins.AddHitFlash(boss);
+
+            SerializedObject flashSo = new SerializedObject(controller);
+            flashSo.FindProperty("hitFlash").objectReferenceValue = bossFlash;
+            flashSo.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(boss, prefabPath);
             Object.DestroyImmediate(boss);

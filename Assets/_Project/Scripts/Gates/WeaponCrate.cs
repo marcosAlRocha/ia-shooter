@@ -22,6 +22,9 @@ namespace Vanguard
         [Tooltip("Texto com a vida restante (TextMeshPro 3D).")]
         [SerializeField] private TMP_Text label;
 
+        [Tooltip("Flash branco ao levar tiro. Opcional.")]
+        [SerializeField] private HitFlash hitFlash;
+
         private float health;
         private bool broken;
 
@@ -71,6 +74,10 @@ namespace Vanguard
                 health = 0f;
                 Break();
             }
+            else if (hitFlash != null)
+            {
+                hitFlash.Flash();
+            }
 
             RefreshLabel();
         }
@@ -91,6 +98,8 @@ namespace Vanguard
 
             SquadShooter shooter = SquadShooter.Instance;
             if (shooter != null && weapon != null) shooter.SetWeapon(weapon);
+
+            Feedback.CrateBroken(transform.position + new Vector3(0f, 0.6f, 0f));
 
             Broken?.Invoke(this);
 

@@ -24,6 +24,9 @@ namespace Vanguard
         [Tooltip("Barra de vida numérica (TextMeshPro 3D).")]
         [SerializeField] private TMP_Text healthLabel;
 
+        [Tooltip("Flash branco ao levar tiro. Opcional.")]
+        [SerializeField] private HitFlash hitFlash;
+
         [Header("Eventos publicados")]
         [Tooltip("Disparado ao nascer; o GameManager vai de Playing para BossFight.")]
         [SerializeField] private GameEventSO bossSpawned;
@@ -41,6 +44,10 @@ namespace Vanguard
         private float health;
         private float maxHealth = 1f;
         private float goldMultiplier = 1f;
+        private const float DAMAGE_POPUP_INTERVAL = 0.4f;
+
+        private float pendingDamage;
+        private float nextDamagePopup;
         private bool alive;
         private bool reachedSquad;
 
@@ -105,6 +112,8 @@ namespace Vanguard
             goldMultiplier = newGoldMultiplier;
             alive = true;
             reachedSquad = false;
+            pendingDamage = 0f;
+            nextDamagePopup = 0f;
             if (triggerCollider != null) triggerCollider.enabled = true;
 
             RefreshHealth();
@@ -131,6 +140,7 @@ namespace Vanguard
             if (!alive || damage <= 0f) return;
 
             health -= damage;
+            pendingDamage += damage;
             if (health <= 0f)
             {
                 health = 0f;
@@ -140,6 +150,16 @@ namespace Vanguard
             }
 
             RefreshHealth();
+            if (hitFlash != null) hitFlash.Flash();
+
+            if (Time.time >= nextDamagePopup)
+            {
+                Vector3 popup = cachedTransform.position;
+                popup.z -= 1.0f; // na frente do boss, na direção da tropa
+                Feedback.Damage(popup, pendingDamage);
+                pendingDamage = 0f;
+                nextDamagePopup = Time.time + DAMAGE_POPUP_INTERVAL;
+            }
         }
 
         private void OnTriggerEnter(Collider other)
@@ -160,6 +180,8 @@ namespace Vanguard
             if (triggerCollider != null) triggerCollider.enabled = false;
 
             if (goldDropped != null) goldDropped.Raise(Mathf.RoundToInt(data.goldReward * goldMultiplier));
+
+            Feedback.BossDefeated(cachedTransform.position + new Vector3(0f, 1.2f, 0f));
 
             Defeated?.Invoke(this);
             if (bossDefeated != null) bossDefeated.Raise();

@@ -216,6 +216,7 @@ namespace Vanguard.EditorTools
             renderer.receiveShadows = false;
 
             ModelSkins.Apply(crate, "WeaponCrate", 180f); // a placa vermelha fica virada para a câmera
+            HitFlash crateFlash = ModelSkins.AddHitFlash(crate);
 
             GameObject labelObject = new GameObject("HealthLabel");
             labelObject.layer = crate.layer;
@@ -238,6 +239,7 @@ namespace Vanguard.EditorTools
             so.FindProperty("weapon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<WeaponDataSO>(SHOTGUN_PATH);
             so.FindProperty("triggerCollider").objectReferenceValue = box;
             so.FindProperty("label").objectReferenceValue = label;
+            so.FindProperty("hitFlash").objectReferenceValue = crateFlash;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             PrefabUtility.SaveAsPrefabAsset(crate, CRATE_PREFAB_PATH);
