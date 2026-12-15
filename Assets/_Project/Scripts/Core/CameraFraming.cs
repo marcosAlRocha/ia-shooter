@@ -71,8 +71,18 @@ namespace Vanguard
         /// <summary>Z do chão onde o raio de cima (borda superior da tela) toca o plano Y = 0. Infinito se o raio não desce.</summary>
         public static float FarGroundZ(Vector3 cameraPosition, float pitchDegrees, float verticalFovDegrees)
         {
+            return VisibleZForHeight(cameraPosition, pitchDegrees, verticalFovDegrees, 0f);
+        }
+
+        /// <summary>
+        /// Z em que um ponto à altura <paramref name="height"/> acima do chão está exatamente na borda de cima da tela:
+        /// um alvo alto só aparece quando o TOPO dele cruza essa borda, bem antes do que o chão atrás dele (por isso o boss
+        /// aparecia tarde). Infinito se o raio de cima não desce.
+        /// </summary>
+        public static float VisibleZForHeight(Vector3 cameraPosition, float pitchDegrees, float verticalFovDegrees, float height)
+        {
             float angle = (pitchDegrees - verticalFovDegrees * 0.5f) * Mathf.Deg2Rad;
-            return angle <= 0f ? float.PositiveInfinity : cameraPosition.z + cameraPosition.y / Mathf.Tan(angle);
+            return angle <= 0f ? float.PositiveInfinity : cameraPosition.z + (cameraPosition.y - height) / Mathf.Tan(angle);
         }
 
         /// <summary>Z do chão na borda inferior da tela.</summary>

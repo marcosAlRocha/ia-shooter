@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.BossDataSO
   displayName: Boss
   baseHealth: 500
-  approachSpeed: 0.8
+  approachSpeed: 1
   goldReward: 50

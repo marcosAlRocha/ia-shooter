@@ -30,6 +30,14 @@ namespace Vanguard
         public int peakPooledActive;
 
         public bool gcRecorderAvailable;
+
+        /// <summary>
+        /// Média do tempo de CPU da thread principal e da GPU por frame (ms), pelo FrameTimingManager. Servem para separar o gargalo:
+        /// se o frame total (averageFrameMs) está acima de 16,6 ms, o maior dos dois é o limitante. Zero se o aparelho não informa.
+        /// </summary>
+        public float averageCpuMainMs;
+        public float averageGpuMs;
+        public int frameTimingSamples;
     }
 
     /// <summary>
@@ -80,6 +88,11 @@ namespace Vanguard
         private ProfilerRecorder gcRecorder;
         private StressReport report;
         private float sumFrameMs;
+
+        // FrameTimingManager: vetor pré-alocado (nenhuma alocação por frame).
+        private static readonly FrameTiming[] FRAME_TIMINGS = new FrameTiming[1];
+        private double sumCpuMainMs;
+        private double sumGpuMs;
 
         // Texto na tela.
         private float labelTimer;
@@ -164,6 +177,8 @@ namespace Vanguard
             gcRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             report.gcRecorderAvailable = gcRecorder.Valid;
             sumFrameMs = 0f;
+            sumCpuMainMs = 0.0;
+            sumGpuMs = 0.0;
             phase = Phase.Warmup;
             phaseTime = 0f;
         }
@@ -230,6 +245,14 @@ namespace Vanguard
             sumFrameMs += frameMs;
             if (frameMs > report.maxFrameMs) report.maxFrameMs = frameMs;
 
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, FRAME_TIMINGS) > 0 && FRAME_TIMINGS[0].cpuMainThreadFrameTime > 0.0)
+            {
+                sumCpuMainMs += FRAME_TIMINGS[0].cpuMainThreadFrameTime;
+                sumGpuMs += FRAME_TIMINGS[0].gpuFrameTime;
+                report.frameTimingSamples++;
+            }
+
             long gc = gcRecorder.Valid ? gcRecorder.LastValue : 0L;
             if (gc > 0)
             {
@@ -274,6 +297,8 @@ namespace Vanguard
         {
             report.poolInstancesEnd = pool != null ? pool.TotalInstances : 0;
             report.averageFrameMs = report.frames > 0 ? sumFrameMs / report.frames : 0f;
+            report.averageCpuMainMs = report.frameTimingSamples > 0 ? (float)(sumCpuMainMs / report.frameTimingSamples) : 0f;
+            report.averageGpuMs = report.frameTimingSamples > 0 ? (float)(sumGpuMs / report.frameTimingSamples) : 0f;
             phase = Phase.Done;
 
             if (gcRecorder.Valid) gcRecorder.Stop();
@@ -281,7 +306,8 @@ namespace Vanguard
             Debug.Log($"[Stress] {soldiers} soldados, {EnemyCount} inimigos: {report.frames} frames em {report.seconds:F1}s, " +
                       $"média {report.averageFrameMs:F2} ms (pior {report.maxFrameMs:F2} ms), GC {report.gcBytes} B em {report.gcFrames} frames " +
                       $"(pior frame {report.gcWorstFrameBytes} B), pico de {report.peakPooledActive} objetos de pool ativos, " +
-                      $"instâncias de pool {report.poolInstancesStart} -> {report.poolInstancesEnd}.");
+                      $"instâncias de pool {report.poolInstancesStart} -> {report.poolInstancesEnd}. " +
+                      $"CPU da thread principal {report.averageCpuMainMs:F2} ms, GPU {report.averageGpuMs:F2} ms ({report.frameTimingSamples} amostras).");
         }
     }
 }

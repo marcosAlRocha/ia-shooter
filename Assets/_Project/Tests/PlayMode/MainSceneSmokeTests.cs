@@ -36,6 +36,10 @@ namespace Vanguard.Tests
             Click("PlayButton");
             yield return null;
 
+            // Este teste confere a linha do tempo do diretor, não a sobrevivência: a tropa fica parada e a horda a derrotaria
+            // por volta dos 20 s (o tiro é sempre reto). Uma tropa grande atravessa a fase inteira.
+            SquadManager.Instance.SetCount(2000);
+
             StageDirector director = StageDirector.Instance;
             Assert.IsTrue(director.IsRunning);
             Assert.AreEqual(1, director.CurrentStage.stageNumber);
@@ -55,7 +59,8 @@ namespace Vanguard.Tests
             StageConfigSO stage = director.CurrentStage;
             if (director.Elapsed >= stage.act2Start && !director.BossHasSpawned)
             {
-                Assert.AreEqual(stage.baseScrollSpeed * stage.act2SpeedMultiplier, WorldScroll.Speed, 1e-3f, "Ato 2: +20%");
+                Assert.AreEqual(stage.baseScrollSpeed * stage.act2SpeedMultiplier, WorldScroll.Speed, 1e-3f,
+                    $"Ato 2: +20% (estado={GameManager.Instance.State}, soldados={SquadManager.Instance.ActiveCount}, t={director.Elapsed:F1}s)");
             }
         }
     }

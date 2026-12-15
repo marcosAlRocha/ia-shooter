@@ -175,7 +175,7 @@ namespace Vanguard
                 GameObject instance = poolManager.Get(prefab, origin, Quaternion.identity);
                 if (Projectile.TryGet(instance, out Projectile projectile))
                 {
-                    projectile.Launch(direction, damage, weapon.projectileSpeed, weapon.range, weapon.splashRadius);
+                    projectile.Launch(direction, damage, weapon.projectileSpeed, CombatBounds.ClampRange(weapon.range, origin.z), weapon.splashRadius);
                     ShotsFired++;
                 }
                 else
