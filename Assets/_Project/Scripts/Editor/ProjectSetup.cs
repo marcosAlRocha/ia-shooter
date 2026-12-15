@@ -181,6 +181,7 @@ namespace Vanguard.EditorTools
             cameraObject.AddComponent<AudioListener>();
             cameraObject.AddComponent<CameraFollowZ>(); // sem alvo = câmera fixa (treadmill)
             cameraObject.AddComponent<CameraShake>();   // tremor leve (Issue 4.2)
+            cameraObject.AddComponent<CameraAspectFitter>(); // pista inteira visível em qualquer proporção (Issue 6.5)
 
             PrefabUtility.SaveAsPrefabAsset(cameraObject, CAMERA_PREFAB_PATH);
             UnityEngine.Object.DestroyImmediate(cameraObject);

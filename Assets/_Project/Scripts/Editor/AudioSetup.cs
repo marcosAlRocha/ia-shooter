@@ -33,7 +33,7 @@ namespace Vanguard.EditorTools
 
         public static readonly Spec[] SPECS =
         {
-            new Spec { id = SoundId.ShotRifle,    volume = 0.35f, minInterval = 0.06f, maxVoices = 3 },
+            new Spec { id = SoundId.ShotRifle,    volume = 0.42f, minInterval = 0.06f, maxVoices = 3 },
             new Spec { id = SoundId.ShotShotgun,  volume = 0.45f, minInterval = 0.08f, maxVoices = 2 },
             new Spec { id = SoundId.ShotMinigun,  volume = 0.25f, minInterval = 0.05f, maxVoices = 3 },
             new Spec { id = SoundId.ShotRocket,   volume = 0.5f,  minInterval = 0.1f,  maxVoices = 2 },
