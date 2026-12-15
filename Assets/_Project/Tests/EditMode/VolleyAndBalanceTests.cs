@@ -265,8 +265,15 @@ namespace Vanguard.Tests
         public void EveryBoss_IsBeatenBeforeItReachesTheSquad_ByTheExpectedSquad()
         {
             DifficultyCurveSO curve = Curve();
-            // O boss nasce a 30 m e avança 0,8 m/s; o tiro alcança 25 m: ele fica ao alcance por (30-0)/0,8 - (30-25)/0,8 s.
-            const float WINDOW_SECONDS = (30f - 5f) / 0.8f;
+            // Os tiros só acertam o que já aparece na tela (CombatBounds) e o boss nasce logo acima disso: ele fica ao alcance
+            // desde que a frente dele entra na zona de tiro até encostar na tropa. Calculado para a tela de referência (9:16).
+            Vector3 design = new Vector3(0f, 16.1f, -8.5f);
+            Vector3 camera = CameraFraming.Fit(design, 50f, 45f, 9f / 16f);
+            float maxHitZ = Mathf.Min(CameraFraming.MIN_VISIBLE_FAR_Z, CameraFraming.VisibleZForHeight(camera, 50f, 45f, CombatBounds.TARGET_HEIGHT));
+            const float BOSS_HALF_DEPTH = 1f;       // BossSetup.DEPTH / 2
+            const float SQUAD_CONTACT_CENTER_Z = 2f; // centro do boss quando a frente dele toca a tropa
+            float windowSeconds = (maxHitZ + BOSS_HALF_DEPTH - SQUAD_CONTACT_CENTER_Z) / BossDataSO.DEFAULT_APPROACH_SPEED;
+            Assert.Greater(windowSeconds, 15f, "a janela de luta não pode ficar curta demais");
 
             for (int n = 1; n <= curve.stageCount; n++)
             {
@@ -277,7 +284,7 @@ namespace Vanguard.Tests
 
                 float seconds = StageBalance.KillSeconds(hp, expectedSquad, curve.soldierDps);
 
-                Assert.Less(seconds, WINDOW_SECONDS - 4f, $"Fase {n}: o boss cai com folga antes de encostar.");
+                Assert.Less(seconds, windowSeconds - 4f, $"Fase {n}: o boss cai com folga antes de encostar (janela de {windowSeconds:F1} s).");
             }
         }
 

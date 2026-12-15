@@ -12,6 +12,13 @@ namespace Vanguard
         /// <summary>Z em que os itens aparecem, na frente da tropa (que fica em Z = 0).</summary>
         public const float SPAWN_Z = 40f;
 
+        /// <summary>
+        /// Pool de inimigos comuns, pré-aquecido para o pior caso das hordes (ver HordeTests: pico de vivos nas fases finais),
+        /// de modo que nunca haja Instantiate em combate.
+        /// </summary>
+        public const int ENEMY_POOL_PREWARM = 96;
+        public const int ENEMY_POOL_MAX = 192;
+
         private const float BOSS_SPAWN_Z = 30f;
 
         [Header("Fases")]
@@ -170,7 +177,8 @@ namespace Vanguard
         {
             Register(gatePrefab, 16, 64);
             // Pré-aquecer o pior caso (cena de stress: 50 inimigos vivos) para nunca haver Instantiate em combate.
-            Register(enemyPrefab, 64, 128);
+            // Hordas (Issue 6.7): o pico de vivos nas fases finais é medido em HordeTests; o pré-aquecimento cobre com folga.
+            Register(enemyPrefab, ENEMY_POOL_PREWARM, ENEMY_POOL_MAX);
             Register(armoredPrefab, 16, 32);
             Register(barrelPrefab, 8, 32);
             Register(concretePrefab, 8, 32);
@@ -293,7 +301,8 @@ namespace Vanguard
             GameObject prefab = BossPrefabForStage();
             if (prefab == null || bossSpawned) return;
 
-            Vector3 position = new Vector3(0f, 0f, BOSS_SPAWN_Z);
+            // O boss nasce logo acima do que aparece na tela (e fora do alcance dos tiros): nunca é atingido antes de ser visto.
+            Vector3 position = new Vector3(0f, 0f, CombatBounds.BossSpawnZ(BOSS_SPAWN_Z));
             GameObject instance = poolManager.Get(prefab, position, Quaternion.identity);
             if (BossController.TryGet(instance, out BossController boss))
             {
