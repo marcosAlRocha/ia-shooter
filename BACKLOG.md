@@ -235,3 +235,7 @@
 ### Issue 6.7: Boss Visível e Horda Maior *(nova, do teste em aparelho)*
 - **Labels:** `gameplay`, `quality`, `priority:high`
 - **Subtasks:** boss nasce e desce de modo a aparecer logo e não ser atingido antes; revisar vida e velocidade do boss; mais inimigos por fase sem quebrar o teto de projéteis e os pools; teste em aparelho.
+
+### Issue 6.9: Arraste Parou de Responder no Meio da Partida *(nova, do teste em aparelho)*
+- **Labels:** `bug`, `core`, `priority:high`
+- **Subtasks:** arraste dirigido pelo estado atual dos toques a cada frame (auto-recuperável), o toque mais recente vence um toque preso, testes de toque que reproduzem o problema, conferir no aparelho.
