@@ -265,5 +265,128 @@ namespace Vanguard.Tests
 
             Assert.AreEqual(20, GoldManager.Instance.RunGold);
         }
+
+        // ---------------------------------------------------------------- Recomeçar da fase 1
+
+        private static void SetField(object target, string name, object value)
+        {
+            target.GetType()
+                .GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(target, value);
+        }
+
+        [UnityTest]
+        public IEnumerator RestartButton_IsHiddenOnStage1_AndShownAfterwards()
+        {
+            yield return null;
+            Assert.IsFalse(IsVisible("RestartButton"), "Na fase 1 não há o que recomeçar.");
+
+            SaveData save = SaveData.CreateNew();
+            save.currentStage = 3;
+            UseSave(save);
+            yield return null;
+
+            Assert.IsTrue(IsVisible("RestartButton"));
+            Assert.AreEqual("RECOMEÇAR DA FASE 1", TextOf("RestartButton/Label"));
+        }
+
+        [UnityTest]
+        public IEnumerator Restart_AsksForConfirmation_ThenGoesBackToStage1_KeepingGold()
+        {
+            SaveData save = SaveData.CreateNew();
+            save.currentStage = 3;
+            save.gold = 77;
+            save.goldBonusLevel = 2;
+            UseSave(save);
+            yield return null;
+
+            Click("RestartButton");
+            yield return null;
+
+            StringAssert.Contains("CONFIRMAR", TextOf("RestartButton/Label"));
+            Assert.AreEqual(3, new SaveSystem(SavePath).Load().currentStage, "O primeiro toque só pede confirmação.");
+            Assert.AreEqual("FASE 4", TextOf("MenuPanel/StageLabel"));
+
+            Click("RestartButton");
+            yield return null;
+
+            SaveData after = new SaveSystem(SavePath).Load();
+            Assert.AreEqual(0, after.currentStage);
+            Assert.AreEqual(77, after.gold, "Ouro mantido.");
+            Assert.AreEqual(2, after.goldBonusLevel, "Melhorias mantidas.");
+            Assert.AreEqual("FASE 1", TextOf("MenuPanel/StageLabel"));
+            Assert.IsFalse(IsVisible("RestartButton"), "De volta à fase 1 não há mais o que recomeçar.");
+            Assert.AreEqual(GameState.Menu, Game.State, "Fica no menu: o jogador aperta JOGAR.");
+        }
+
+        [UnityTest]
+        public IEnumerator Restart_ThenPlay_StartsStage1()
+        {
+            SaveData save = SaveData.CreateNew();
+            save.currentStage = 5;
+            UseSave(save);
+            yield return null;
+            Click("RestartButton");
+            Click("RestartButton");
+            yield return null;
+
+            Click("PlayButton");
+            yield return null;
+
+            Assert.AreEqual(1, StageDirector.Instance.CurrentStage.stageNumber);
+            Assert.AreEqual(GameState.Playing, Game.State);
+        }
+
+        [UnityTest]
+        public IEnumerator Restart_ConfirmationExpires()
+        {
+            SaveData save = SaveData.CreateNew();
+            save.currentStage = 3;
+            UseSave(save);
+            yield return null;
+            EndOfStageUI ui = Object.FindFirstObjectByType<EndOfStageUI>();
+            SetField(ui, "confirmSeconds", 0.2f);
+
+            Click("RestartButton");
+            StringAssert.Contains("CONFIRMAR", TextOf("RestartButton/Label"));
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            Assert.AreEqual("RECOMEÇAR DA FASE 1", TextOf("RestartButton/Label"));
+            Click("RestartButton"); // volta a ser o primeiro toque
+            Assert.AreEqual(3, new SaveSystem(SavePath).Load().currentStage);
+        }
+
+        [UnityTest]
+        public IEnumerator Restart_ConfirmationIsCancelled_WhenThePlayerStartsPlaying()
+        {
+            SaveData save = SaveData.CreateNew();
+            save.currentStage = 3;
+            UseSave(save);
+            yield return null;
+            Click("RestartButton");
+
+            Click("PlayButton");
+            yield return null;
+            StageFlowController.Instance.ReturnToMenu();
+            yield return null;
+
+            Assert.AreEqual("RECOMEÇAR DA FASE 1", TextOf("RestartButton/Label"), "O pedido de confirmação não sobrevive à partida.");
+            Assert.AreEqual(3, new SaveSystem(SavePath).Load().currentStage);
+        }
+
+        [UnityTest]
+        public IEnumerator RestartCommand_IsIgnoredOutsideTheMenu()
+        {
+            SaveData save = SaveData.CreateNew();
+            save.currentStage = 3;
+            UseSave(save);
+            Click("PlayButton");
+            yield return null;
+            Assert.AreEqual(GameState.Playing, Game.State);
+
+            StageFlowController.Instance.RestartFromFirstStage();
+
+            Assert.AreEqual(3, PlayerProgress.Instance.CurrentStageIndex, "No meio da fase o progresso não é mexido.");
+        }
     }
 }

@@ -45,7 +45,11 @@ namespace Vanguard
         [Tooltip("Texto do valor (TextMeshPro 3D).")]
         [SerializeField] private TMP_Text label;
 
+        /// <summary>Dano acumulado que equivale a um passo de evolução (um tiro de rifle de uma tropa de 10).</summary>
+        public const float DAMAGE_PER_STEP = 10f;
+
         private int initialValue;
+        private float damageBuffer;
         private bool consumed;
         private bool lastFavorable;
         private bool visualInitialized;
@@ -74,11 +78,15 @@ namespace Vanguard
         }
 
         /// <summary>Só portões evolutivos ainda ativos param projéteis; os demais são atravessados.</summary>
-        public bool BlocksProjectiles => isEvolvable && !consumed;
+        public bool BlocksProjectiles => isEvolvable && !consumed && !IsMaxedOut;
+
+        /// <summary>O portão evolutivo chegou ao limite (|valor inicial|) e deixa de absorver tiros.</summary>
+        public bool IsMaxedOut =>
+            isEvolvable && (stepPerHit > 0 ? value >= Mathf.Abs(initialValue) : value <= -Mathf.Abs(initialValue));
 
         void IProjectileTarget.ApplyProjectileDamage(float damage, Vector3 point)
         {
-            OnProjectileHit();
+            EvolveByDamage(damage);
         }
 
         private void OnDestroy()
@@ -115,13 +123,49 @@ namespace Vanguard
             return true;
         }
 
-        /// <summary>Impacto de projétil. Só tem efeito em portão evolutivo ainda ativo.</summary>
+        /// <summary>
+        /// Evolui o portão pelo dano recebido: cada <see cref="DAMAGE_PER_STEP"/> de dano soma um
+        /// <c>stepPerHit</c>. Assim o ritmo depende do poder de fogo, não da quantidade de projéteis.
+        /// </summary>
+        public bool EvolveByDamage(float damage)
+        {
+            if (!isEvolvable || consumed || damage <= 0f) return false;
+
+            damageBuffer += damage;
+            bool changed = false;
+            while (damageBuffer >= DAMAGE_PER_STEP)
+            {
+                damageBuffer -= DAMAGE_PER_STEP;
+                if (!StepOnce())
+                {
+                    damageBuffer = 0f;
+                    break;
+                }
+
+                changed = true;
+            }
+
+            if (changed) RefreshVisual(false);
+            return changed;
+        }
+
+        /// <summary>Um impacto de força total (um passo inteiro de evolução). Só vale em portão evolutivo ativo.</summary>
         public bool OnProjectileHit()
         {
             if (!isEvolvable || consumed) return false;
+            if (!StepOnce()) return false;
 
-            value += stepPerHit;
             RefreshVisual(false);
+            return true;
+        }
+
+        /// <summary>Soma um passo, sem ultrapassar |valor inicial| (o vermelho vira azul, mas não vira um bônus infinito).</summary>
+        private bool StepOnce()
+        {
+            if (IsMaxedOut) return false;
+
+            int limit = Mathf.Abs(initialValue);
+            value = stepPerHit > 0 ? Mathf.Min(value + stepPerHit, limit) : Mathf.Max(value + stepPerHit, -limit);
             return true;
         }
 
@@ -129,6 +173,7 @@ namespace Vanguard
         public void ResetGate()
         {
             value = initialValue;
+            damageBuffer = 0f;
             consumed = false;
             if (triggerCollider != null) triggerCollider.enabled = true;
             RefreshVisual(true);
@@ -142,6 +187,7 @@ namespace Vanguard
             initialValue = newValue;
             isEvolvable = evolvable;
             stepPerHit = step;
+            damageBuffer = 0f;
             consumed = false;
             if (triggerCollider != null) triggerCollider.enabled = true;
             RefreshVisual(true);

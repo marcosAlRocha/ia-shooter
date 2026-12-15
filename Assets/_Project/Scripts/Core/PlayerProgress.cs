@@ -50,6 +50,13 @@ namespace Vanguard
             return saveSystem.Save(Data);
         }
 
+        /// <summary>Recomeça pela fase 1 (ouro e melhorias permanentes ficam) e grava.</summary>
+        public bool RestartFromFirstStage()
+        {
+            Data.ResetStageProgress();
+            return Save();
+        }
+
         /// <summary>Aplica ao jogo os níveis de melhoria guardados no save.</summary>
         public void ApplyUpgrades()
         {

@@ -141,11 +141,8 @@ namespace Vanguard.Tests
         {
             foreach (int n in new[] { 10, 20, 30 })
             {
-                StageConfigSO milestone = Generate(n);
-                StageConfigSO previous = Generate(n - 1);
-
-                Assert.IsTrue(milestone.isMilestone, $"Fase {n} é fase-marco.");
-                Assert.GreaterOrEqual(milestone.bossHealthMultiplier, previous.bossHealthMultiplier * 2f, $"Fase {n}");
+                // A luta mais longa do marco é verificada em VolleyAndBalanceTests (tempo de luta x fator do marco).
+                Assert.IsTrue(Generate(n).isMilestone, $"Fase {n} é fase-marco.");
             }
 
             Assert.IsFalse(Generate(9).isMilestone);

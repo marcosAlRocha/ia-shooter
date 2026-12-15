@@ -183,5 +183,80 @@ namespace Vanguard.Tests
 
             Assert.AreEqual("+12", label.GetParsedText());
         }
+
+        // ---------------------------------------------------------------- Evolução por dano acumulado
+
+        [UnityTest]
+        public IEnumerator EvolveByDamage_AccumulatesUntilAStep()
+        {
+            yield return null;
+            MathGate gate = CreateGate(GateOperation.Add, -10, true, 5, new Vector3(0f, 0f, 50f));
+
+            Assert.IsFalse(gate.EvolveByDamage(4f));
+            Assert.IsFalse(gate.EvolveByDamage(4f));
+            Assert.AreEqual(-10, gate.Value, "8 de dano ainda não completa um passo (10).");
+
+            Assert.IsTrue(gate.EvolveByDamage(4f)); // 12 acumulados: um passo, sobram 2
+            Assert.AreEqual(-5, gate.Value);
+
+            gate.EvolveByDamage(8f); // 2 + 8 = 10: mais um passo
+            Assert.AreEqual(0, gate.Value);
+        }
+
+        [UnityTest]
+        public IEnumerator Evolution_IsTheSame_ForManySmallHitsAndOneBigHit()
+        {
+            yield return null;
+            MathGate many = CreateGate(GateOperation.Add, -20, true, 3, new Vector3(-3f, 0f, 50f));
+            MathGate one = CreateGate(GateOperation.Add, -20, true, 3, new Vector3(3f, 0f, 50f));
+
+            for (int i = 0; i < 40; i++) many.EvolveByDamage(1f); // 40 projéteis de 1
+            one.EvolveByDamage(40f);                            // 1 projétil de 40
+
+            Assert.AreEqual(one.Value, many.Value, "O ritmo depende do poder de fogo, não do número de projéteis.");
+            Assert.AreEqual(-8, one.Value, "4 passos de 3");
+        }
+
+        [UnityTest]
+        public IEnumerator Evolution_StopsAtTheCap_AndStopsAbsorbingShots()
+        {
+            yield return null;
+            MathGate gate = CreateGate(GateOperation.Add, -10, true, 5, new Vector3(0f, 0f, 50f));
+            Assert.IsTrue(gate.BlocksProjectiles);
+
+            gate.EvolveByDamage(100000f); // fogo de uma tropa enorme
+
+            Assert.AreEqual(10, gate.Value, "Teto: |valor inicial|. Atirar não fabrica soldados sem limite.");
+            Assert.IsTrue(gate.IsMaxedOut);
+            Assert.IsFalse(gate.BlocksProjectiles, "No limite, o portão deixa os tiros passarem para o que vem atrás.");
+            Assert.IsFalse(gate.EvolveByDamage(50f));
+            Assert.IsFalse(gate.OnProjectileHit());
+        }
+
+        [UnityTest]
+        public IEnumerator EvolveByDamage_IgnoresNonEvolvableAndConsumedGates()
+        {
+            yield return null;
+            MathGate fixedGate = CreateGate(GateOperation.Add, -10, false, 5, new Vector3(-3f, 0f, 50f));
+            MathGate used = CreateGate(GateOperation.Add, -10, true, 5, new Vector3(3f, 0f, 50f));
+            used.Activate(squad);
+
+            Assert.IsFalse(fixedGate.EvolveByDamage(100f));
+            Assert.IsFalse(used.EvolveByDamage(100f));
+            Assert.AreEqual(-10, fixedGate.Value);
+        }
+
+        [UnityTest]
+        public IEnumerator ResetGate_ClearsTheAccumulatedDamage()
+        {
+            yield return null;
+            MathGate gate = CreateGate(GateOperation.Add, -10, true, 5, new Vector3(0f, 0f, 50f));
+            gate.EvolveByDamage(9f);
+
+            gate.ResetGate();
+            gate.EvolveByDamage(2f); // 9 sobrando + 2 = 11 evoluiria; zerado, não
+
+            Assert.AreEqual(-10, gate.Value);
+        }
     }
 }

@@ -37,6 +37,7 @@ namespace Vanguard.EditorTools
             ("RequestNextStage", typeof(GameEventSO)),
             ("RequestRetry", typeof(GameEventSO)),
             ("RequestMenu", typeof(GameEventSO)),
+            ("RequestRestartFromStart", typeof(GameEventSO)),
             ("StageProgress", typeof(FloatEventSO)),
             ("BossHealthChanged", typeof(FloatEventSO)),
         };

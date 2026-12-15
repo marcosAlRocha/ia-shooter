@@ -24,6 +24,8 @@ namespace Vanguard
         [SerializeField] private GameEventSO requestRetry;
         [Tooltip("Comando: voltar ao menu.")]
         [SerializeField] private GameEventSO requestMenu;
+        [Tooltip("Comando: recomeçar a progressão pela fase 1 (só no menu).")]
+        [SerializeField] private GameEventSO requestRestartFromStart;
 
         [Header("Eventos publicados")]
         [Tooltip("Resultado da fase (vitória ou derrota) para a tela de fim de fase.")]
@@ -53,6 +55,7 @@ namespace Vanguard
             Listen(requestNextStage, NextStage);
             Listen(requestRetry, Retry);
             Listen(requestMenu, ReturnToMenu);
+            Listen(requestRestartFromStart, RestartFromFirstStage);
         }
 
         private void OnDisable()
@@ -63,6 +66,7 @@ namespace Vanguard
             Unlisten(requestNextStage, NextStage);
             Unlisten(requestRetry, Retry);
             Unlisten(requestMenu, ReturnToMenu);
+            Unlisten(requestRestartFromStart, RestartFromFirstStage);
         }
 
         private void OnDestroy()
@@ -118,6 +122,23 @@ namespace Vanguard
             GameManager manager = GameManager.Instance;
             if (manager != null) manager.SetState(GameState.Menu);
 
+            AnnounceCurrentStage();
+        }
+
+        /// <summary>
+        /// Volta a progressão para a fase 1 (ouro e melhorias ficam). Só vale no menu: no meio de uma fase
+        /// ou na tela de resultado o comando é ignorado.
+        /// </summary>
+        public void RestartFromFirstStage()
+        {
+            GameManager manager = GameManager.Instance;
+            if (manager != null && manager.State != GameState.Menu) return;
+
+            PlayerProgress progress = PlayerProgress.Instance;
+            if (progress == null) return;
+
+            progress.RestartFromFirstStage();
+            playedIndex = 0;
             AnnounceCurrentStage();
         }
 

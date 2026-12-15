@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.WeaponDataSO
   displayName: Minigun
   fireRate: 12
-  damage: 6
+  damage: 0.6
   projectileCount: 1
   spreadAngle: 3
   spreadMode: 1

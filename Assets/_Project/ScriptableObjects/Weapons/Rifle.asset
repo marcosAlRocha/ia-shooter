@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.WeaponDataSO
   displayName: Rifle
   fireRate: 4
-  damage: 10
+  damage: 1
   projectileCount: 1
   spreadAngle: 0
   spreadMode: 0

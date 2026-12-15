@@ -27,6 +27,7 @@ namespace Vanguard.EditorTools
         {
             DifficultyCurveSO curve = LoadOrCreate<DifficultyCurveSO>(CURVE_PATH);
             StageCatalogSO catalog = LoadOrCreate<StageCatalogSO>(CATALOG_PATH);
+            EditorUtility.SetDirty(curve); // grava campos novos da curva no asset existente
 
             WeaponDataSO[] crateWeapons =
             {
@@ -137,6 +138,7 @@ namespace Vanguard.EditorTools
             flowSo.FindProperty("requestNextStage").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestNextStage.asset");
             flowSo.FindProperty("requestRetry").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestRetry.asset");
             flowSo.FindProperty("requestMenu").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestMenu.asset");
+            flowSo.FindProperty("requestRestartFromStart").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestRestartFromStart.asset");
             flowSo.FindProperty("stageResult").objectReferenceValue = Asset<StageResultEventSO>(EVENTS + "StageResult.asset");
             flowSo.FindProperty("stageNumberChanged").objectReferenceValue = Asset<IntEventSO>(EVENTS + "StageNumberChanged.asset");
             flowSo.ApplyModifiedPropertiesWithoutUndo();

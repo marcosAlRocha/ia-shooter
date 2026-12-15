@@ -58,6 +58,10 @@ namespace Vanguard.EditorTools
             so.FindProperty("defeatGold").objectReferenceValue = defeatTexts[1];
             so.FindProperty("defeatTotal").objectReferenceValue = defeatTexts[2];
             so.FindProperty("nextStageButton").objectReferenceValue = nextButton;
+            GameObject restartButton = menu.transform.Find("RestartButton").gameObject;
+            so.FindProperty("restartButton").objectReferenceValue = restartButton.GetComponent<Button>();
+            so.FindProperty("restartLabel").objectReferenceValue = restartButton.transform.Find("Label").GetComponent<TMP_Text>();
+            so.FindProperty("requestRestartFromStart").objectReferenceValue = Load<GameEventSO>("RequestRestartFromStart");
             so.FindProperty("gameStateChanged").objectReferenceValue = Load<IntEventSO>("GameStateChanged");
             so.FindProperty("stageNumberChanged").objectReferenceValue = Load<IntEventSO>("StageNumberChanged");
             so.FindProperty("stageResult").objectReferenceValue = Load<StageResultEventSO>("StageResult");
@@ -110,6 +114,11 @@ namespace Vanguard.EditorTools
             CreateText(panel.transform, "Title", "PROJECT VANGUARD", 96, new Vector2(0f, 520f), new Vector2(1000f, 160f), Color.white);
             CreateText(panel.transform, "StageLabel", "FASE 1", 72, new Vector2(0f, 280f), new Vector2(800f, 120f), new Color(1f, 0.85f, 0.3f));
             CreateButton(panel.transform, "PlayButton", "JOGAR", new Vector2(0f, -80f), new Vector2(560f, 170f), GREEN, "RequestPlay");
+
+            // Recomeçar da fase 1: botão próprio (com confirmação), tratado pelo EndOfStageUI.
+            GameObject restart = CreateButton(panel.transform, "RestartButton", "RECOMEÇAR DA FASE 1",
+                new Vector2(0f, -330f), new Vector2(760f, 120f), GRAY, null);
+            restart.transform.Find("Label").GetComponent<TMP_Text>().fontSize = 40f;
             return panel;
         }
 
@@ -201,10 +210,13 @@ namespace Vanguard.EditorTools
             Button button = go.AddComponent<Button>();
             button.targetGraphic = image;
 
-            EventButton relay = go.AddComponent<EventButton>();
-            SerializedObject so = new SerializedObject(relay);
-            so.FindProperty("channel").objectReferenceValue = Load<GameEventSO>(eventName);
-            so.ApplyModifiedPropertiesWithoutUndo();
+            if (eventName != null)
+            {
+                EventButton relay = go.AddComponent<EventButton>();
+                SerializedObject so = new SerializedObject(relay);
+                so.FindProperty("channel").objectReferenceValue = Load<GameEventSO>(eventName);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             CreateText(go.transform, "Label", text, 56, Vector2.zero, size, Color.white);
             return go;

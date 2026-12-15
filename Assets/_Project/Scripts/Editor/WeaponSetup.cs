@@ -79,11 +79,14 @@ namespace Vanguard.EditorTools
                 AssetDatabase.CreateFolder("Assets/_Project/ScriptableObjects", "Weapons");
             }
 
+            // O dano é de CADA projétil POR SOLDADO: o dano total do volley é damage x projéteis x activeCount.
+            // Os valores mantêm o dano por segundo de antes para uma tropa inicial de 10 soldados.
+
             // Rifle: tiro único, cadência média.
             ConfigureWeapon(RIFLE_PATH, w =>
             {
                 w.displayName = "Rifle";
-                w.fireRate = 4f; w.damage = 10f; w.projectileCount = 1;
+                w.fireRate = 4f; w.damage = 1f; w.projectileCount = 1;
                 w.spreadAngle = 0f; w.spreadMode = SpreadMode.Fixed;
                 w.projectileSpeed = 32f; w.range = 25f; w.splashRadius = 0f; w.poolSize = 32;
             });
@@ -92,7 +95,7 @@ namespace Vanguard.EditorTools
             ConfigureWeapon(SHOTGUN_PATH, w =>
             {
                 w.displayName = "Shotgun";
-                w.fireRate = 1.5f; w.damage = 6f; w.projectileCount = 5;
+                w.fireRate = 1.5f; w.damage = 0.6f; w.projectileCount = 5;
                 w.spreadAngle = 15f; w.spreadMode = SpreadMode.Fixed;
                 w.projectileSpeed = 26f; w.range = 12f; w.splashRadius = 0f; w.poolSize = 32;
             });
@@ -101,7 +104,7 @@ namespace Vanguard.EditorTools
             ConfigureWeapon(MINIGUN_PATH, w =>
             {
                 w.displayName = "Minigun";
-                w.fireRate = 12f; w.damage = 6f; w.projectileCount = 1;
+                w.fireRate = 12f; w.damage = 0.6f; w.projectileCount = 1;
                 w.spreadAngle = 3f; w.spreadMode = SpreadMode.Random;
                 w.projectileSpeed = 34f; w.range = 25f; w.splashRadius = 0f; w.poolSize = 64;
             });
@@ -110,7 +113,7 @@ namespace Vanguard.EditorTools
             ConfigureWeapon(ROCKET_PATH, w =>
             {
                 w.displayName = "Rocket Launcher";
-                w.fireRate = 0.8f; w.damage = 40f; w.projectileCount = 1;
+                w.fireRate = 0.8f; w.damage = 4f; w.projectileCount = 1;
                 w.spreadAngle = 0f; w.spreadMode = SpreadMode.Fixed;
                 w.projectileSpeed = 18f; w.range = 25f; w.splashRadius = 3f; w.poolSize = 8;
                 w.projectilePrefab = rocketPrefab;

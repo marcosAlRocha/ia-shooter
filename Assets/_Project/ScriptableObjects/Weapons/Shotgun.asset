@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.WeaponDataSO
   displayName: Shotgun
   fireRate: 1.5
-  damage: 6
+  damage: 0.6
   projectileCount: 5
   spreadAngle: 15
   spreadMode: 0
