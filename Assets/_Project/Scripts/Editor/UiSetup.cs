@@ -45,6 +45,7 @@ namespace Vanguard.EditorTools
                 out Button previousStage, out Button nextStage, out TMP_Text menuGold, out TMP_Text menuStageCount);
             GameObject victory = CreateVictoryPanel(canvas.transform, out GameObject nextButton, out TMP_Text[] victoryTexts);
             GameObject defeat = CreateDefeatPanel(canvas.transform, out TMP_Text[] defeatTexts);
+
             TMP_Text menuStage = menu.transform.Find("StageLabel").GetComponent<TMP_Text>();
 
             EndOfStageUI ui = canvas.gameObject.AddComponent<EndOfStageUI>();
@@ -110,6 +111,12 @@ namespace Vanguard.EditorTools
                 row.FindPropertyRelative("offText").stringValue = settingRows[i].offText;
             }
             settingsSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Telas fora da gameplay: nenhum texto passa da largura (o título do menu aparecia cortado em telas altas, Issue 6.8).
+            // Por último, para valer também para os botões de opções e as linhas de melhoria, criados acima.
+            MakeTextsFit(menu);
+            MakeTextsFit(victory);
+            MakeTextsFit(defeat);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -466,6 +473,21 @@ namespace Vanguard.EditorTools
             Image image = go.AddComponent<Image>();
             image.color = DIM;
             return go;
+        }
+
+        /// <summary>
+        /// Liga o ajuste automático de tamanho nos textos do painel: o tamanho desenhado vira o máximo e o texto encolhe até caber
+        /// na caixa (que cabe na largura mínima de 1080). A caixa não corta o texto (NoWrap), então sem isto um texto largo
+        /// passa da tela. O HUD de gameplay fica de fora: ele atualiza o texto o tempo todo.
+        /// </summary>
+        public static void MakeTextsFit(GameObject panel)
+        {
+            foreach (TMP_Text label in panel.GetComponentsInChildren<TMP_Text>(true))
+            {
+                label.enableAutoSizing = true;
+                label.fontSizeMax = label.fontSize;
+                label.fontSizeMin = Mathf.Max(16f, label.fontSize * 0.45f);
+            }
         }
 
         private static TMP_Text CreateText(Transform parent, string name, string text, float fontSize,

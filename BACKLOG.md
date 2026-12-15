@@ -235,3 +235,7 @@
 ### Issue 6.7: Boss Visível e Horda Maior *(nova, do teste em aparelho)*
 - **Labels:** `gameplay`, `quality`, `priority:high`
 - **Subtasks:** boss nasce e desce de modo a aparecer logo e não ser atingido antes; revisar vida e velocidade do boss; mais inimigos por fase sem quebrar o teto de projéteis e os pools; teste em aparelho.
+
+### Issue 6.8: Menus e Telas de Fim de Fase Cortados em Telas Altas *(nova, do teste em aparelho)*
+- **Labels:** `bug`, `ui`, `priority:high`
+- **Subtasks:** textos de menu, vitória e derrota com ajuste automático de tamanho (o título do menu passava da largura); teste que mede o texto renderizado; conferir no aparelho com captura de tela.
