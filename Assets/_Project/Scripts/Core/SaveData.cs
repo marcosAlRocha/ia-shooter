@@ -25,6 +25,13 @@ namespace Vanguard
         public int firePowerLevel;
         public int goldBonusLevel;
 
+        // Opções e tutorial (Issue 5.4). Guardamos o "desligado" e o "feito": um arquivo antigo sem estes campos
+        // lê como tudo ligado e tutorial pendente, sem precisar de migração.
+        public bool sfxOff;
+        public bool musicOff;
+        public bool vibrationOff;
+        public bool tutorialDone;
+
         /// <summary>Save de um jogador novo, já na versão atual.</summary>
         public static SaveData CreateNew()
         {

@@ -42,6 +42,9 @@ namespace Vanguard.EditorTools
             ("RequestStageStep", typeof(IntEventSO)),
             ("RequestBuyUpgrade", typeof(IntEventSO)),
             ("MenuState", typeof(MenuStateEventSO)),
+            ("RequestToggleSetting", typeof(IntEventSO)),
+            ("PlayerDragged", typeof(GameEventSO)),
+            ("TutorialHint", typeof(IntEventSO)),
             ("StageProgress", typeof(FloatEventSO)),
             ("BossHealthChanged", typeof(FloatEventSO)),
         };
@@ -157,12 +160,17 @@ namespace Vanguard.EditorTools
             goldSo.FindProperty("stageStarted").objectReferenceValue = LoadEvent<GameEventSO>("StageStarted");
             goldSo.ApplyModifiedPropertiesWithoutUndo();
 
-            if (Object.FindFirstObjectByType<DragInput>() == null)
+            DragInput drag = Object.FindFirstObjectByType<DragInput>();
+            if (drag == null)
             {
                 GameObject go = new GameObject("DragInput");
                 go.transform.SetParent(root.transform, false);
-                go.AddComponent<DragInput>();
+                drag = go.AddComponent<DragInput>();
             }
+
+            SerializedObject dragSo = new SerializedObject(drag);
+            dragSo.FindProperty("dragStarted").objectReferenceValue = LoadEvent<GameEventSO>("PlayerDragged");
+            dragSo.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

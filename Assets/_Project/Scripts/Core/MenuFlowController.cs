@@ -22,6 +22,9 @@ namespace Vanguard
         [Tooltip("Comando: comprar um nível da melhoria (valor = UpgradeType).")]
         [SerializeField] private IntEventSO requestBuyUpgrade;
 
+        [Tooltip("Comando: ligar ou desligar uma opção (valor = SettingType).")]
+        [SerializeField] private IntEventSO requestToggleSetting;
+
         [Tooltip("Fase selecionada mudou (início, recomeço, volta ao menu): atualiza a tela.")]
         [SerializeField] private IntEventSO stageNumberChanged;
 
@@ -32,6 +35,7 @@ namespace Vanguard
         {
             if (requestStageStep != null) requestStageStep.RegisterListener(OnStageStep);
             if (requestBuyUpgrade != null) requestBuyUpgrade.RegisterListener(OnBuyUpgrade);
+            if (requestToggleSetting != null) requestToggleSetting.RegisterListener(OnToggleSetting);
             if (stageNumberChanged != null) stageNumberChanged.RegisterListener(OnStageNumber);
         }
 
@@ -39,6 +43,7 @@ namespace Vanguard
         {
             if (requestStageStep != null) requestStageStep.UnregisterListener(OnStageStep);
             if (requestBuyUpgrade != null) requestBuyUpgrade.UnregisterListener(OnBuyUpgrade);
+            if (requestToggleSetting != null) requestToggleSetting.UnregisterListener(OnToggleSetting);
             if (stageNumberChanged != null) stageNumberChanged.UnregisterListener(OnStageNumber);
         }
 
@@ -70,6 +75,18 @@ namespace Vanguard
             if (progress == null) return;
 
             progress.TryBuyUpgrade((UpgradeType)type);
+            Publish();
+        }
+
+        private void OnToggleSetting(int type)
+        {
+            if (!InMenu()) return;
+            if (type < 0 || type >= GameSettings.COUNT) return;
+
+            PlayerProgress progress = PlayerProgress.Instance;
+            if (progress == null) return;
+
+            progress.ToggleSetting((SettingType)type);
             Publish();
         }
 
@@ -111,7 +128,10 @@ namespace Vanguard
                 selectedStage = selectedIndex + 1,
                 unlockedStage = data.currentStage + 1,
                 stageCount = Mathf.Max(1, stageCount),
-                gold = data.gold
+                gold = data.gold,
+                sfxOn = GameSettings.IsOn(data, SettingType.Sfx),
+                musicOn = GameSettings.IsOn(data, SettingType.Music),
+                vibrationOn = GameSettings.IsOn(data, SettingType.Vibration)
             };
 
             if (config == null) return state;
