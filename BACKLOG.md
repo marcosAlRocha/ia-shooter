@@ -223,3 +223,15 @@
 ### Issue 6.4: Créditos e Licenças *(nova)*
 - **Labels:** `documentation`, `priority:low`
 - **Subtasks:** `CREDITS.md` com origem e licença de cada asset de áudio/arte externo.
+
+### Issue 6.5: Enquadramento da Câmera e da Interface em Telas Altas *(nova, do teste em aparelho)*
+- **Labels:** `bug`, `ui`, `priority:high`
+- **Subtasks:** câmera que mantém a pista inteira visível e o alcance das armas dentro da tela em qualquer proporção (recuo ao longo do eixo de visão); `CanvasScaler` em Expand; teste em aparelho.
+
+### Issue 6.6: Som do Rifle *(nova, do teste em aparelho)*
+- **Labels:** `audio`, `polish`, `priority:medium`
+- **Subtasks:** novo som do rifle derivado do estouro do barril (sintetizado por código); manter limites do `AudioManager`; teste em aparelho.
+
+### Issue 6.7: Boss Visível e Horda Maior *(nova, do teste em aparelho)*
+- **Labels:** `gameplay`, `quality`, `priority:high`
+- **Subtasks:** boss nasce e desce de modo a aparecer logo e não ser atingido antes; revisar vida e velocidade do boss; mais inimigos por fase sem quebrar o teto de projéteis e os pools; teste em aparelho.
