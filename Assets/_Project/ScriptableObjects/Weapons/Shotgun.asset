@@ -21,5 +21,5 @@ MonoBehaviour:
   projectileSpeed: 26
   range: 12
   splashRadius: 0
-  projectilePrefab: {fileID: 0}
+  projectilePrefab: {fileID: 1612104429365455641, guid: af56ee5173c42aa42b97b7645853084a, type: 3}
   poolSize: 32

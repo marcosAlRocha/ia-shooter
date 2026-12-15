@@ -27,6 +27,13 @@ namespace Vanguard.EditorTools
         {
             DifficultyCurveSO curve = LoadOrCreate<DifficultyCurveSO>(CURVE_PATH);
             StageCatalogSO catalog = LoadOrCreate<StageCatalogSO>(CATALOG_PATH);
+            if (curve.balanceVersion < DifficultyCurveSO.CURRENT_BALANCE_VERSION)
+            {
+                // Padrões de balanceamento novos: o asset antigo guardava os anteriores.
+                Debug.Log($"[Vanguard] Curva de dificuldade: balanceamento v{curve.balanceVersion} -> v{DifficultyCurveSO.CURRENT_BALANCE_VERSION}.");
+                curve.ApplyBalanceDefaults();
+            }
+
             EditorUtility.SetDirty(curve); // grava campos novos da curva no asset existente
 
             WeaponDataSO[] crateWeapons =

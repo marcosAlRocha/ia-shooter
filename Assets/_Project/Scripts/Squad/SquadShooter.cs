@@ -22,6 +22,9 @@ namespace Vanguard
         [Tooltip("Arma ativa ao iniciar.")]
         [SerializeField] private WeaponDataSO weapon;
 
+        [Tooltip("Nome da arma atual, flutuando sob o contador da tropa (opcional).")]
+        [SerializeField] private TMPro.TMP_Text weaponLabel;
+
         [Tooltip("Projétil usado por armas sem prefab próprio.")]
         [SerializeField] private GameObject defaultProjectilePrefab;
 
@@ -65,6 +68,7 @@ namespace Vanguard
 
             initialWeapon = weapon;
             RegisterAllPools();
+            RefreshWeaponLabel();
         }
 
         private void OnDestroy()
@@ -88,6 +92,7 @@ namespace Vanguard
             weapon = newWeapon;
             cooldown = 0f;
             if (poolManager != null) RegisterPool(newWeapon);
+            RefreshWeaponLabel();
         }
 
         /// <summary>Volta à arma inicial (a arma de um caixote vale só até o fim da fase).</summary>
@@ -95,6 +100,12 @@ namespace Vanguard
         {
             if (initialWeapon != null) weapon = initialWeapon;
             cooldown = 0f;
+            RefreshWeaponLabel();
+        }
+
+        private void RefreshWeaponLabel()
+        {
+            if (weaponLabel != null && weapon != null) weaponLabel.text = weapon.displayName;
         }
 
         private void Update()

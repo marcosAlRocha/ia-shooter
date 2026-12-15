@@ -173,6 +173,41 @@ namespace Vanguard.Tests
             Assert.AreEqual(rifle.damage * rifle.fireRate, curve.soldierDps, 1e-3f, "soldierDps = dano x cadência do Rifle");
             Assert.AreEqual(boss.baseHealth, curve.bossReferenceHealth, 1e-3f, "bossReferenceHealth = BossDataSO.baseHealth");
             Assert.AreEqual(10, curve.startSquad);
+            Assert.AreEqual(DifficultyCurveSO.CURRENT_BALANCE_VERSION, curve.balanceVersion, "O asset recebeu os padrões atuais.");
+        }
+
+        [Test]
+        public void EveryStage_NeedsLittleOfTheBestCase_ToBeatTheBossWithTheRifle()
+        {
+            DifficultyCurveSO curve = Curve();
+            const float WINDOW_SECONDS = (30f - 5f) / 0.8f;
+
+            for (int n = 1; n <= curve.stageCount; n++)
+            {
+                StageConfigSO stage = Stage(n, curve);
+                float hp = stage.bossHealthMultiplier * curve.bossReferenceHealth;
+                float neededWithRifle = hp / (curve.soldierDps * WINDOW_SECONDS);
+
+                Assert.LessOrEqual(neededWithRifle, StageBalance.OptimisticSquad(stage, curve.startSquad) * 0.2f,
+                    $"Fase {n}: com o rifle basta 20% da tropa do melhor caso (sobra margem para quem erra portões).");
+            }
+        }
+
+        [Test]
+        public void Stage10_RifleNeedsFewerThan160Soldiers_AndTheMinigunFewerThan100()
+        {
+            // Relato de teste: com muitos soldados e o rifle a fase 10 não passava. Esta é a meta de projeto.
+            DifficultyCurveSO curve = Curve();
+            StageConfigSO stage = Stage(10, curve);
+            float hp = stage.bossHealthMultiplier * curve.bossReferenceHealth;
+            const float WINDOW_SECONDS = (30f - 5f) / 0.8f;
+            WeaponDataSO minigun = Load("Minigun");
+
+            float rifle = hp / (curve.soldierDps * WINDOW_SECONDS);
+            float minigunDps = VolleyMath.TotalVolleyDamage(minigun, 1) * minigun.fireRate;
+
+            Assert.Less(rifle, 160f, "soldados necessários com o rifle");
+            Assert.Less(hp / (minigunDps * WINDOW_SECONDS), 100f, "soldados necessários com o minigun");
         }
 
         [Test]

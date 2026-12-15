@@ -130,6 +130,21 @@ namespace Vanguard.EditorTools
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.rectTransform.sizeDelta = new Vector2(6f, 1.5f);
 
+            // Nome da arma atual (o HUD da Issue 5.1 ainda não existe): o jogador precisa saber o que está usando.
+            GameObject weaponLabelObject = new GameObject("WeaponLabel");
+            weaponLabelObject.layer = squad.layer;
+            weaponLabelObject.transform.SetParent(squad.transform, false);
+            weaponLabelObject.transform.localPosition = new Vector3(0f, 1.75f, 0f);
+            weaponLabelObject.transform.localRotation = Quaternion.Euler(50f, 0f, 0f);
+            TextMeshPro weaponLabel = weaponLabelObject.AddComponent<TextMeshPro>();
+            weaponLabel.text = "Rifle";
+            weaponLabel.fontSize = 4.2f;
+            weaponLabel.fontStyle = FontStyles.Bold;
+            weaponLabel.alignment = TextAlignmentOptions.Center;
+            weaponLabel.color = new Color(0.7f, 0.9f, 1f);
+            weaponLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            weaponLabel.rectTransform.sizeDelta = new Vector2(6f, 1f);
+
             SquadManager manager = squad.AddComponent<SquadManager>();
             SerializedObject so = new SerializedObject(manager);
             so.FindProperty("soldierPrefab").objectReferenceValue = soldierPrefab;

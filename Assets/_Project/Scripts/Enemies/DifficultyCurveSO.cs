@@ -55,12 +55,17 @@ namespace Vanguard
         [Tooltip("Vida base do boss usada para converter vida alvo em multiplicador. Deve ser igual ao BossDataSO.baseHealth.")]
         [Min(1f)] public float bossReferenceHealth = 500f;
 
-        [Tooltip("Fração da tropa do melhor caso que sobrevive até o boss (0..1).")]
-        public AnimationCurve squadSurvival = AnimationCurve.Linear(0f, 0.7f, 1f, 0.45f);
+        [Tooltip("Fração da tropa do melhor caso que o jogador realisticamente tem ao chegar no boss (0..1). " +
+                 "Quanto menor, mais fácil o boss. O melhor caso soma o melhor portão de cada par, então cresce muito rápido.")]
+        public AnimationCurve squadSurvival = DefaultSquadSurvival();
 
         [Tooltip("Segundos que a tropa esperada leva para derrubar o boss. O boss só fica ao alcance (25 m) por ~31 s, " +
                  "então mantenha o máximo (com o fator das fases-marco) abaixo disso.")]
         public AnimationCurve bossKillSeconds = AnimationCurve.Linear(0f, 8f, 1f, 18f);
+
+        [Tooltip("Versão dos valores de balanceamento deste asset. Se for menor que a do código, o Setup/Stages " +
+                 "restaura os padrões novos (ApplyBalanceDefaults). Ajustes manuais valem até a próxima versão.")]
+        public int balanceVersion;
 
         [Header("Ritmo base")]
         [Tooltip("Segundos entre eventos na primeira fase (dividido pela densidade).")]
@@ -68,6 +73,32 @@ namespace Vanguard
 
         [Tooltip("Velocidade de rolagem base do mundo (m/s).")]
         [Min(0.1f)] public float baseScrollSpeed = 4f;
+
+        /// <summary>Versão atual dos padrões de balanceamento (v2: tropa esperada realista, ~20% do melhor caso na fase 10).</summary>
+        public const int CURRENT_BALANCE_VERSION = 2;
+
+        /// <summary>Restaura os padrões de balanceamento do boss (não mexe em semente, duração nem curvas de inimigos).</summary>
+        public void ApplyBalanceDefaults()
+        {
+            startSquad = 10;
+            soldierDps = 4f;
+            bossReferenceHealth = 500f;
+            milestoneBossFactor = 1.4f;
+            squadSurvival = DefaultSquadSurvival();
+            bossKillSeconds = AnimationCurve.Linear(0f, 8f, 1f, 18f);
+            balanceVersion = CURRENT_BALANCE_VERSION;
+        }
+
+        // 35% do melhor caso na fase 1, 20% na fase 10 e 10% na 30 (segmentos retos entre as chaves).
+        private static AnimationCurve DefaultSquadSurvival()
+        {
+            float firstSlope = (0.2f - 0.35f) / 0.31f;
+            float secondSlope = (0.1f - 0.2f) / 0.69f;
+            return new AnimationCurve(
+                new Keyframe(0f, 0.35f, 0f, firstSlope),
+                new Keyframe(0.31f, 0.2f, firstSlope, secondSlope),
+                new Keyframe(1f, 0.1f, secondSlope, 0f));
+        }
 
         /// <summary>Posição normalizada (0..1) da fase na curva.</summary>
         public float Normalize(int stageNumber)
