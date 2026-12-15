@@ -68,6 +68,39 @@ O preço define em quantas partidas completas (70% de abates) o jogador maximiza
 | 25 | +16 sold. / +65% | +8 sold. / +25% | +4 sold. / +10% | +2 sold. / +5% |
 | 30 | +17 sold. / +70% | +12 sold. / +40% | +6 sold. / +20% | +3 sold. / +10% |
 
+## 5. Preço fixo POR FAIXAS ajustado ao ritmo de hoje
+
+O script procura 3 faixas (limites e preços redondos) que reproduzam, em cada fase, o poder que a curva exponencial atual dá (mesmo ouro: 70% de abates, 50/50). A 3ª faixa é a 'parede' (fora do alcance de hoje).
+
+- **Soldado**: níveis 1-8 a **75** cada; níveis 9-18 a **1000** cada; níveis 19-30 a **3000** cada (parede). Erro quadrático vs hoje: 41.
+- **Poder de fogo (+5%/nível)**: níveis 1-8 a **150** cada; níveis 9-15 a **1500** cada; níveis 16-30 a **4500** cada (parede). Erro quadrático vs hoje: 20.
+
+| Concluída a fase | HOJE (exponencial) | POR FAIXAS (ajustado) |
+| --- | --- | --- |
+| 1 | +1 sold. / +5% | +0 sold. / +0% |
+| 3 | +3 sold. / +10% | +3 sold. / +5% |
+| 5 | +5 sold. / +20% | +6 sold. / +15% |
+| 10 | +9 sold. / +35% | +8 sold. / +40% |
+| 15 | +12 sold. / +45% | +10 sold. / +45% |
+| 20 | +14 sold. / +55% | +12 sold. / +50% |
+| 25 | +16 sold. / +65% | +16 sold. / +65% |
+| 30 | +17 sold. / +70% | +18 sold. / +75% |
+
+Primeiro soldado: hoje ao concluir a fase 1; por faixas (75 de ouro), ao concluir a fase **1**.
+Custo para maximizar: soldados 46.600 + fogo 79.200 = 125.800 de ouro (hoje: 349.200 + 1.393.295).
+
+### A altura da 'parede' (3ª faixa = N vezes a 2ª) decide quantas partidas leva para maximizar tudo sem comprar
+
+| Parede | Soldado nív. 19-30 | Fogo nív. 16-30 | Custo para maximizar tudo | Partidas completas (70%) |
+| --- | --- | --- | --- | --- |
+| 3x | 3000 | 4500 | 125.800 | 5.0 |
+| 6x | 6000 | 9000 | 229.300 | 9.1 |
+| 10x | 10000 | 15000 | 367.300 | 14.6 |
+
+Hoje o custo para maximizar é 1.742.495 (69 partidas): na prática, inalcançável jogando.
+
+Um pacote de **1000 ouro** compra: 13 soldados na faixa 1, 1 na faixa 2.
+
 ### Primeira compra: em que fase o jogador consegue comprar o PRIMEIRO soldado (70% de abates)?
 
 - Hoje (40 de ouro): ao concluir a fase **1**.

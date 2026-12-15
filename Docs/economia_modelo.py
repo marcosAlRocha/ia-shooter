@@ -79,6 +79,43 @@ def levels_exponential(budget, base, growth, cap):
     return level
 
 
+def levels_tiered(budget, tiers, cap):
+    """Níveis comprados com preço fixo por faixa. tiers = [(até_o_nível, preço), ...]; a última faixa vale até o teto."""
+    level, spent = 0, 0
+    while level < cap:
+        price = next((pr for upto, pr in tiers if level < upto), tiers[-1][1])
+        if spent + price > budget:
+            break
+        spent += price
+        level += 1
+    return level
+
+
+NICE = (10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 750, 800, 1000, 1200,
+        1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 15000, 20000)
+
+
+def fit_tiers(targets, budgets, cap, b2_min):
+    """
+    Procura 3 faixas de preço fixo (limites b1 < b2 e preços p1 < p2, em números redondos; a 3ª faixa custa 3x a 2ª) que
+    reproduzam, fase a fase, os níveis que o preço exponencial de hoje entrega. A 3ª faixa (do nível b2 em diante) fica
+    fora do alcance de hoje: é a "parede" de preço.
+    """
+    best = None
+    for b1 in range(3, 9):
+        for b2 in range(max(b1 + 3, b2_min), 23):
+            for i1, p1 in enumerate(NICE):
+                for i2 in range(i1 + 1, len(NICE)):
+                    p2 = NICE[i2]
+                    tiers = [(b1, p1), (b2, p2), (cap, p2 * 3)]
+                    err = 0
+                    for bud, tgt in zip(budgets, targets):
+                        err += (levels_tiered(bud, tiers, cap) - tgt) ** 2
+                    if best is None or err < best[0]:
+                        best = (err, b1, b2, p1, p2)
+    return best
+
+
 def levels_fixed(budget, price, cap):
     return min(cap, int(budget // price))
 
@@ -160,6 +197,47 @@ def main():
             p_s, p_f = prices[name]
             cells.append(f"+{levels_fixed(half, p_s, cap_s)} sold. / +{levels_fixed(half, p_f, cap_f) * 5}%")
         print(f"| {n} | {today} | " + " | ".join(cells) + " |")
+
+    # ---------------------------------------------------------------- faixas ajustadas ao ritmo de hoje
+    print("\n## 5. Preço fixo POR FAIXAS ajustado ao ritmo de hoje\n")
+    print("O script procura 3 faixas (limites e preços redondos) que reproduzam, em cada fase, o poder que a curva "
+          "exponencial atual dá (mesmo ouro: 70% de abates, 50/50). A 3ª faixa é a 'parede' (fora do alcance de hoje).\n")
+    half = [cumulative[0.7][n - 1] / 2 for n in range(1, 31)]
+    tgt_s = [levels_exponential(b, 40, 1.30, 30) for b in half]
+    tgt_f = [levels_exponential(b, 60, 1.35, 30) for b in half]
+    fit_s = fit_tiers(tgt_s, half, 30, max(tgt_s) + 1)
+    fit_f = fit_tiers(tgt_f, half, 30, max(tgt_f) + 1)
+    for label, fit in (("Soldado", fit_s), ("Poder de fogo (+5%/nível)", fit_f)):
+        err, b1, b2, p1, p2 = fit
+        print(f"- **{label}**: níveis 1-{b1} a **{p1}** cada; níveis {b1 + 1}-{b2} a **{p2}** cada; "
+              f"níveis {b2 + 1}-30 a **{p2 * 3}** cada (parede). Erro quadrático vs hoje: {err}.")
+    err_s, s1, s2, sp1, sp2 = fit_s
+    err_f, f1, f2, fp1, fp2 = fit_f
+    ts = [(s1, sp1), (s2, sp2), (30, sp2 * 3)]
+    tf = [(f1, fp1), (f2, fp2), (30, fp2 * 3)]
+    print("\n| Concluída a fase | HOJE (exponencial) | POR FAIXAS (ajustado) |")
+    print("| --- | --- | --- |")
+    for n in MILESTONES:
+        b = cumulative[0.7][n - 1] / 2
+        today = f"+{levels_exponential(b, 40, 1.30, 30)} sold. / +{levels_exponential(b, 60, 1.35, 30) * 5}%"
+        mine = f"+{levels_tiered(b, ts, 30)} sold. / +{levels_tiered(b, tf, 30) * 5}%"
+        print(f"| {n} | {today} | {mine} |")
+    first_s = next((st['n'] for st in stages if cumulative[0.7][st['n'] - 1] >= sp1), None)
+    print(f"\nPrimeiro soldado: hoje ao concluir a fase 1; por faixas ({sp1} de ouro), ao concluir a fase **{first_s}**.")
+    cost_to_max = lambda tiers: sum(next((pr for upto, pr in tiers if lv < upto), tiers[-1][1]) for lv in range(30))
+    print(f"Custo para maximizar: soldados {cost_to_max(ts):,} + fogo {cost_to_max(tf):,} = {cost_to_max(ts) + cost_to_max(tf):,} de ouro "
+          f"(hoje: 349.200 + 1.393.295).".replace(",", "."))
+    print("\n### A altura da 'parede' (3ª faixa = N vezes a 2ª) decide quantas partidas leva para maximizar tudo sem comprar\n")
+    print("| Parede | Soldado nív. %d-30 | Fogo nív. %d-30 | Custo para maximizar tudo | Partidas completas (70%%) |" % (s2 + 1, f2 + 1))
+    print("| --- | --- | --- | --- | --- |")
+    for mult in (3, 6, 10):
+        tsw = [(s1, sp1), (s2, sp2), (30, sp2 * mult)]
+        tfw = [(f1, fp1), (f2, fp2), (30, fp2 * mult)]
+        total = cost_to_max(tsw) + cost_to_max(tfw)
+        print(f"| {mult}x | {sp2 * mult} | {fp2 * mult} | {total:,} | {total / run70:.1f} |".replace(",", "."))
+    print("\nHoje o custo para maximizar é 1.742.495 (69 partidas): na prática, inalcançável jogando.")
+    print(f"\nUm pacote de **1000 ouro** compra: {1000 // sp1} soldados na faixa 1, "
+          f"{(1000 // sp2) if sp2 <= 1000 else 0} na faixa 2" + ("" if sp2 <= 1000 else " (a faixa 2 custa mais de 1000)") + ".")
 
     print("\n### Primeira compra: em que fase o jogador consegue comprar o PRIMEIRO soldado (70% de abates)?\n")
     first = lambda price: next((s['n'] for s in stages if cumulative[0.7][s['n'] - 1] >= price), None)
