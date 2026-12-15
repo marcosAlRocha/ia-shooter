@@ -421,6 +421,7 @@ Transform:
   - {fileID: 2078601083}
   - {fileID: 599938431}
   - {fileID: 876741757}
+  - {fileID: 1824155452}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &275557024
@@ -4675,6 +4676,180 @@ Transform:
   - {fileID: 1309503687}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1824155451
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1824155452}
+  - component: {fileID: 1824155453}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1824155452
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1824155451}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 240108291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1824155453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1824155451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdc5f9bafd1673f498bb95b63fe0b302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.AudioManager
+  sounds:
+  - id: 0
+    clips:
+    - {fileID: 8300000, guid: 7d28953d093c73e41a9028515da0433f, type: 3}
+    - {fileID: 8300000, guid: d689db900925e8b469dcb75dea96bea3, type: 3}
+    - {fileID: 8300000, guid: 01e4a0aaede45604e9e00a200ea99a21, type: 3}
+    volume: 0.35
+    minInterval: 0.06
+    maxVoices: 3
+    priority: 0
+  - id: 1
+    clips:
+    - {fileID: 8300000, guid: da0b8fd2ede6ad84eb9162f431705994, type: 3}
+    - {fileID: 8300000, guid: 0d5cecce562e5174a9fdf26bb400b46c, type: 3}
+    - {fileID: 8300000, guid: f4153c6ae4ff87d4dbc2deb56814d008, type: 3}
+    volume: 0.45
+    minInterval: 0.08
+    maxVoices: 2
+    priority: 0
+  - id: 2
+    clips:
+    - {fileID: 8300000, guid: 63884ccbfa6ab1c4bb842d6ad390bea8, type: 3}
+    - {fileID: 8300000, guid: eb7c5a2ef0161984bb16693f3e9f06f5, type: 3}
+    - {fileID: 8300000, guid: 9ebe4d84cbb1ffe4baec786a091207ee, type: 3}
+    volume: 0.25
+    minInterval: 0.05
+    maxVoices: 3
+    priority: 0
+  - id: 3
+    clips:
+    - {fileID: 8300000, guid: 54a500ced86d6874283df5224b80f8fc, type: 3}
+    volume: 0.5
+    minInterval: 0.1
+    maxVoices: 2
+    priority: 0
+  - id: 4
+    clips:
+    - {fileID: 8300000, guid: 72ff6c91c94ca944c8889b6a52574655, type: 3}
+    - {fileID: 8300000, guid: 12572ebf262a3044d8f38c577b7e49cd, type: 3}
+    - {fileID: 8300000, guid: 6e85dce9768009f4092ee0998c967580, type: 3}
+    volume: 0.25
+    minInterval: 0.05
+    maxVoices: 3
+    priority: 0
+  - id: 5
+    clips:
+    - {fileID: 8300000, guid: 043fe6e82683bcf46a87c7045613e868, type: 3}
+    - {fileID: 8300000, guid: 30c745594cf897846a037220001bc493, type: 3}
+    volume: 0.7
+    minInterval: 0.12
+    maxVoices: 3
+    priority: 0
+  - id: 6
+    clips:
+    - {fileID: 8300000, guid: ba1295124415db24b97a1bc49aab7bf9, type: 3}
+    - {fileID: 8300000, guid: 771885b58a555934a9e5738abf92bf16, type: 3}
+    - {fileID: 8300000, guid: d60951bab008712488a558b9bd35f58f, type: 3}
+    volume: 0.4
+    minInterval: 0.07
+    maxVoices: 3
+    priority: 0
+  - id: 7
+    clips:
+    - {fileID: 8300000, guid: de86bd049ac1316418a1de291c440b6c, type: 3}
+    volume: 1
+    minInterval: 0.5
+    maxVoices: 1
+    priority: 1
+  - id: 8
+    clips:
+    - {fileID: 8300000, guid: cc5a774388b38ba4890e5fe979637e33, type: 3}
+    volume: 0.7
+    minInterval: 0.1
+    maxVoices: 2
+    priority: 1
+  - id: 9
+    clips:
+    - {fileID: 8300000, guid: c1c4272274ec45f4fa3be40ee5ea1aa0, type: 3}
+    volume: 0.7
+    minInterval: 0.1
+    maxVoices: 2
+    priority: 1
+  - id: 10
+    clips:
+    - {fileID: 8300000, guid: 838bc732d0d0a5d4bb1223e9d44526dd, type: 3}
+    - {fileID: 8300000, guid: 1d9c923cb26722742b5a30698c45062a, type: 3}
+    volume: 0.6
+    minInterval: 0.1
+    maxVoices: 2
+    priority: 0
+  - id: 11
+    clips:
+    - {fileID: 8300000, guid: 5fe42133070d10b479c39fc997b4601c, type: 3}
+    volume: 0.35
+    minInterval: 0.08
+    maxVoices: 2
+    priority: 0
+  - id: 12
+    clips:
+    - {fileID: 8300000, guid: 4af5a609638d83440b74cf070eb109d5, type: 3}
+    volume: 0.6
+    minInterval: 0.15
+    maxVoices: 2
+    priority: 0
+  - id: 13
+    clips:
+    - {fileID: 8300000, guid: 8d029f6c4b0de0f45b75ea1fab0e0166, type: 3}
+    volume: 0.9
+    minInterval: 1
+    maxVoices: 1
+    priority: 1
+  - id: 14
+    clips:
+    - {fileID: 8300000, guid: b7baab11bf9cc8f41ae2559114474c14, type: 3}
+    volume: 0.9
+    minInterval: 1
+    maxVoices: 1
+    priority: 1
+  - id: 15
+    clips:
+    - {fileID: 8300000, guid: 5131b9cb96eafbd4f99b9f18fa756873, type: 3}
+    volume: 0.5
+    minInterval: 0.05
+    maxVoices: 2
+    priority: 1
+  voices: 16
+  music: {fileID: 8300000, guid: 952a356e2fa15ea438b5bc207b77b861, type: 3}
+  musicVolume: 0.3
+  gameOver: {fileID: 11400000, guid: fe8748850ad38ba4e9cd9acaef86e079, type: 2}
+  victory: {fileID: 11400000, guid: 72d8369af6c8abd41b876d38a91defaa, type: 2}
 --- !u!1 &1870077800
 GameObject:
   m_ObjectHideFlags: 0

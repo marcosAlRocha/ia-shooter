@@ -33,6 +33,7 @@ namespace Vanguard
         {
             VfxManager vfx = VfxManager.Instance;
             if (vfx != null) vfx.Play(VfxType.Impact, position);
+            Sfx.Play(SoundId.Hit);
         }
 
         /// <summary>Explosão (barril ou foguete): partículas escaladas pelo raio, tremor e vibração média.</summary>
@@ -40,6 +41,7 @@ namespace Vanguard
         {
             VfxManager vfx = VfxManager.Instance;
             if (vfx != null) vfx.Play(VfxType.Explosion, position, Mathf.Max(0.5f, radius / EXPLOSION_REFERENCE_RADIUS));
+            Sfx.Play(SoundId.Explosion);
 
             // Um volley de foguetes são dezenas de explosões no mesmo instante: tremor e vibração saem uma vez só.
             if (Time.time < nextExplosionFeedback) return;
@@ -54,6 +56,7 @@ namespace Vanguard
         {
             VfxManager vfx = VfxManager.Instance;
             if (vfx != null) vfx.Play(VfxType.Death, position);
+            Sfx.Play(SoundId.EnemyDeath);
         }
 
         /// <summary>Boss derrotado: explosão grande, tremor forte e vibração forte.</summary>
@@ -61,6 +64,7 @@ namespace Vanguard
         {
             VfxManager vfx = VfxManager.Instance;
             if (vfx != null) vfx.Play(VfxType.BossDeath, position);
+            Sfx.Play(SoundId.BossDeath);
 
             AddShake(BOSS_SHAKE);
             Haptics.Pulse(HapticStrength.Heavy);
@@ -71,6 +75,7 @@ namespace Vanguard
         {
             VfxManager vfx = VfxManager.Instance;
             if (vfx != null) vfx.Play(favorable ? VfxType.GateGood : VfxType.GateBad, position);
+            Sfx.Play(favorable ? SoundId.GateGood : SoundId.GateBad);
 
             Haptics.Pulse(HapticStrength.Light);
         }
@@ -80,6 +85,7 @@ namespace Vanguard
         {
             VfxManager vfx = VfxManager.Instance;
             if (vfx != null) vfx.Play(VfxType.CrateBreak, position);
+            Sfx.Play(SoundId.CrateBreak);
         }
 
         /// <summary>Número de dano sobre um alvo (o chamador já agrupa os acertos).</summary>
@@ -101,6 +107,8 @@ namespace Vanguard
         {
             if (amount <= 0) return;
 
+            Sfx.Play(SoundId.Gold);
+
             VfxManager vfx = VfxManager.Instance;
             if (vfx == null) return;
 
@@ -112,6 +120,8 @@ namespace Vanguard
         public static void SquadHurt(Vector3 position, int lost)
         {
             if (lost <= 0) return;
+
+            Sfx.Play(SoundId.SquadHurt);
 
             VfxManager vfx = VfxManager.Instance;
             if (vfx != null)

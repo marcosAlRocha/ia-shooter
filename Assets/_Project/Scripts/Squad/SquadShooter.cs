@@ -154,6 +154,7 @@ namespace Vanguard
 
             squad.TriggerRecoil();
             VolleysFired++;
+            Sfx.Play(SoundRules.ShotFor(weapon)); // um som por volley, não por projétil
 
             for (int i = 0; i < total; i++)
             {
