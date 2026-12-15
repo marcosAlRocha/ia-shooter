@@ -18,6 +18,9 @@ namespace Vanguard
         [Tooltip("Posição X inicial da tropa.")]
         [SerializeField] private float startX;
 
+        [Tooltip("Disparado quando o jogador começa a arrastar durante a partida (a dica de arraste usa).")]
+        [SerializeField] private GameEventSO dragStarted;
+
         private readonly HorizontalDragProcessor processor = new HorizontalDragProcessor();
         private InputAction pressAction;
         private InputAction positionAction;
@@ -113,6 +116,7 @@ namespace Vanguard
             if (!ControlEnabled) return;
 
             processor.Begin(positionAction.ReadValue<Vector2>().x);
+            if (dragStarted != null) dragStarted.Raise();
         }
 
         private void OnPressCanceled(InputAction.CallbackContext context)

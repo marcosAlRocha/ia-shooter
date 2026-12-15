@@ -34,6 +34,11 @@ namespace Vanguard
         public UpgradeInfo firePower;
         public UpgradeInfo goldBonus;
 
+        // Opções (true = ligada).
+        public bool sfxOn;
+        public bool musicOn;
+        public bool vibrationOn;
+
         public UpgradeInfo Get(int type)
         {
             switch (type)

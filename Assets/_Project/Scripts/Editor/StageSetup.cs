@@ -144,9 +144,25 @@ namespace Vanguard.EditorTools
             menuSo.FindProperty("upgrades").objectReferenceValue = Asset<UpgradeConfigSO>(UPGRADE_CONFIG);
             menuSo.FindProperty("requestStageStep").objectReferenceValue = Asset<IntEventSO>(EVENTS + "RequestStageStep.asset");
             menuSo.FindProperty("requestBuyUpgrade").objectReferenceValue = Asset<IntEventSO>(EVENTS + "RequestBuyUpgrade.asset");
+            menuSo.FindProperty("requestToggleSetting").objectReferenceValue = Asset<IntEventSO>(EVENTS + "RequestToggleSetting.asset");
             menuSo.FindProperty("stageNumberChanged").objectReferenceValue = Asset<IntEventSO>(EVENTS + "StageNumberChanged.asset");
             menuSo.FindProperty("menuStateChanged").objectReferenceValue = Asset<MenuStateEventSO>(EVENTS + "MenuState.asset");
             menuSo.ApplyModifiedPropertiesWithoutUndo();
+
+            TutorialController tutorial = Object.FindFirstObjectByType<TutorialController>();
+            if (tutorial == null)
+            {
+                GameObject go = new GameObject("TutorialController");
+                go.transform.SetParent(managers.transform, false);
+                tutorial = go.AddComponent<TutorialController>();
+            }
+
+            SerializedObject tutorialSo = new SerializedObject(tutorial);
+            tutorialSo.FindProperty("stageStarted").objectReferenceValue = Asset<GameEventSO>(EVENTS + "StageStarted.asset");
+            tutorialSo.FindProperty("dragStarted").objectReferenceValue = Asset<GameEventSO>(EVENTS + "PlayerDragged.asset");
+            tutorialSo.FindProperty("gameStateChanged").objectReferenceValue = Asset<IntEventSO>(EVENTS + "GameStateChanged.asset");
+            tutorialSo.FindProperty("tutorialHint").objectReferenceValue = Asset<IntEventSO>(EVENTS + "TutorialHint.asset");
+            tutorialSo.ApplyModifiedPropertiesWithoutUndo();
 
             StageFlowController flow = Object.FindFirstObjectByType<StageFlowController>();
             if (flow == null)

@@ -42,6 +42,7 @@ namespace Vanguard
         private void Start()
         {
             ApplyUpgrades();
+            ApplySettings();
         }
 
         private void OnDestroy()
@@ -57,6 +58,7 @@ namespace Vanguard
             if (catalog != null && catalog.Count > 0) Data.currentStage = Mathf.Min(Data.currentStage, catalog.Count - 1);
             selectedStageIndex = Data.currentStage;
             ApplyUpgrades();
+            ApplySettings();
         }
 
         public bool Save()
@@ -92,6 +94,32 @@ namespace Vanguard
             ApplyUpgrades();
             Save();
             return true;
+        }
+
+        /// <summary>Liga ou desliga uma opção (som, música, vibração), aplica na hora e grava.</summary>
+        public void ToggleSetting(SettingType type)
+        {
+            GameSettings.Toggle(Data, type);
+            ApplySettings();
+            Save();
+        }
+
+        /// <summary>Marca a dica de arraste como vista e grava.</summary>
+        public void CompleteTutorial()
+        {
+            if (Data.tutorialDone) return;
+
+            Data.tutorialDone = true;
+            Save();
+        }
+
+        /// <summary>Aplica as opções do save e faz a trilha reagir na hora.</summary>
+        public void ApplySettings()
+        {
+            GameSettings.Apply(Data);
+
+            AudioManager audio = AudioManager.Instance;
+            if (audio != null) audio.RefreshSettings();
         }
 
         /// <summary>Aplica ao jogo os níveis de melhoria guardados no save.</summary>

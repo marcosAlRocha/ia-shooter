@@ -40,6 +40,7 @@ namespace Vanguard.EditorTools
             Canvas canvas = CreateCanvas(root.transform);
 
             CreateHud(canvas.transform);
+            CreateTutorialHint(canvas.transform);
             GameObject menu = CreateMenuPanel(canvas.transform, out MainMenuUpgrades.UpgradeRow[] upgradeRows,
                 out Button previousStage, out Button nextStage, out TMP_Text menuGold, out TMP_Text menuStageCount);
             GameObject victory = CreateVictoryPanel(canvas.transform, out GameObject nextButton, out TMP_Text[] victoryTexts);
@@ -91,6 +92,24 @@ namespace Vanguard.EditorTools
                 row.FindPropertyRelative("effectFormat").stringValue = upgradeRows[i].effectFormat;
             }
             menuSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Opções de som, música e vibração.
+            MenuSettingsUI settingsUi = menu.AddComponent<MenuSettingsUI>();
+            MenuSettingsUI.SettingRow[] settingRows = CreateSettingsRow(menu.transform);
+            SerializedObject settingsSo = new SerializedObject(settingsUi);
+            settingsSo.FindProperty("menuStateChanged").objectReferenceValue = Load<MenuStateEventSO>("MenuState");
+            SerializedProperty settingProp = settingsSo.FindProperty("rows");
+            settingProp.arraySize = settingRows.Length;
+            for (int i = 0; i < settingRows.Length; i++)
+            {
+                SerializedProperty row = settingProp.GetArrayElementAtIndex(i);
+                row.FindPropertyRelative("type").intValue = settingRows[i].type;
+                row.FindPropertyRelative("label").objectReferenceValue = settingRows[i].label;
+                row.FindPropertyRelative("background").objectReferenceValue = settingRows[i].background;
+                row.FindPropertyRelative("onText").stringValue = settingRows[i].onText;
+                row.FindPropertyRelative("offText").stringValue = settingRows[i].offText;
+            }
+            settingsSo.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -265,6 +284,84 @@ namespace Vanguard.EditorTools
                 new Vector2(0f, -660f), new Vector2(760f, 120f), GRAY, null);
             restart.transform.Find("Label").GetComponent<TMP_Text>().fontSize = 40f;
             return panel;
+        }
+
+        /// <summary>Linha de botões de opção na base do menu: som, música e vibração.</summary>
+        private static MenuSettingsUI.SettingRow[] CreateSettingsRow(Transform menu)
+        {
+            (string name, string on, string off)[] options =
+            {
+                ("SoundButton", "SOM\nLIGADO", "SOM\nDESLIGADO"),
+                ("MusicButton", "MÚSICA\nLIGADA", "MÚSICA\nDESLIGADA"),
+                ("VibrationButton", "VIBRAÇÃO\nLIGADA", "VIBRAÇÃO\nDESLIGADA")
+            };
+
+            MenuSettingsUI.SettingRow[] rows = new MenuSettingsUI.SettingRow[options.Length];
+            for (int i = 0; i < options.Length; i++)
+            {
+                GameObject button = CreateButton(menu, options[i].name, options[i].on,
+                    new Vector2(-330f + 330f * i, -820f), new Vector2(300f, 120f), GREEN, null);
+                AddIntRelay(button, "RequestToggleSetting", i);
+
+                TMP_Text label = button.transform.Find("Label").GetComponent<TMP_Text>();
+                label.fontSize = 30f;
+                label.textWrappingMode = TextWrappingModes.Normal;
+
+                rows[i] = new MenuSettingsUI.SettingRow
+                {
+                    type = i,
+                    label = label,
+                    background = button.GetComponent<Image>(),
+                    onText = options[i].on,
+                    offText = options[i].off
+                };
+            }
+
+            return rows;
+        }
+
+        /// <summary>Dica de arraste da fase 1: texto, trilho e uma mão que desliza (ligada pelo canal TutorialHint).</summary>
+        private static void CreateTutorialHint(Transform canvas)
+        {
+            // A raiz fica sempre ativa (escuta o canal); o painel "Hint" é o que liga e desliga.
+            GameObject root = new GameObject("TutorialHint", typeof(RectTransform));
+            root.transform.SetParent(canvas, false);
+            Stretch(root.GetComponent<RectTransform>());
+
+            GameObject hint = new GameObject("Hint", typeof(RectTransform));
+            hint.transform.SetParent(root.transform, false);
+            Stretch(hint.GetComponent<RectTransform>());
+
+            CreateText(hint.transform, "Text", "ARRASTE PARA MOVER A TROPA", 56, new Vector2(0f, -140f), new Vector2(1000f, 90f), Color.white);
+
+            GameObject rail = new GameObject("Rail", typeof(RectTransform));
+            rail.transform.SetParent(hint.transform, false);
+            RectTransform railRect = rail.GetComponent<RectTransform>();
+            railRect.anchorMin = railRect.anchorMax = new Vector2(0.5f, 0.5f);
+            railRect.anchoredPosition = new Vector2(0f, -260f);
+            railRect.sizeDelta = new Vector2(620f, 8f);
+            Image railImage = rail.AddComponent<Image>();
+            railImage.color = new Color(1f, 1f, 1f, 0.45f);
+            railImage.raycastTarget = false;
+
+            GameObject hand = new GameObject("Hand", typeof(RectTransform));
+            hand.transform.SetParent(hint.transform, false);
+            RectTransform handRect = hand.GetComponent<RectTransform>();
+            handRect.anchorMin = handRect.anchorMax = new Vector2(0.5f, 0.5f);
+            handRect.anchoredPosition = new Vector2(0f, -260f);
+            handRect.sizeDelta = new Vector2(120f, 120f);
+            Image handImage = hand.AddComponent<Image>();
+            handImage.color = new Color(1f, 1f, 1f, 0.85f);
+            handImage.raycastTarget = false;
+
+            hint.SetActive(false); // só aparece quando o canal TutorialHint pedir
+
+            TutorialHintUI ui = root.AddComponent<TutorialHintUI>();
+            SerializedObject so = new SerializedObject(ui);
+            so.FindProperty("hintRoot").objectReferenceValue = hint;
+            so.FindProperty("hand").objectReferenceValue = handRect;
+            so.FindProperty("tutorialHint").objectReferenceValue = Load<IntEventSO>("TutorialHint");
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static Button CreateStepButton(Transform parent, string name, string text, Vector2 position, int delta)
