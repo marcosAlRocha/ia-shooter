@@ -17,6 +17,12 @@ namespace Vanguard
         private const float LANE_RANGE = 3.4f;
         private const float GROUP_SPACING = 1.2f;
 
+        // Horda: corrente de ondas de inimigos à parte, com gerador de números próprio (não muda portões, obstáculos nem caixotes).
+        private const float HORDE_FIRST_TIME = 3f;
+        private const float HORDE_ROW_GAP = 0.7f;
+        private const float HORDE_GATE_CLEARANCE = 0.8f;
+        public const int HORDE_MAX_PER_ROW = 7;
+
         /// <summary>Preenche <paramref name="stage"/> (sem tocar em nome nem em manualOverride).</summary>
         public static void Fill(StageConfigSO stage, DifficultyCurveSO curve, int stageNumber, WeaponDataSO[] crateWeapons)
         {
@@ -56,6 +62,7 @@ namespace Vanguard
 
             // Ato 3: portão multiplicador final, depois só o boss.
             AddFinalGate(stage, rng, finalGateTime, stageNumber);
+            AddHordeWaves(stage, curve, t01, stageNumber, HORDE_FIRST_TIME, finalGateTime - 1f);
             stage.SortEvents();
 
             // A vida do boss vem da tropa que o jogador consegue ter nesta fase: toda fase é vencível por construção.
@@ -69,6 +76,64 @@ namespace Vanguard
 
             stage.events.Add(new StageEvent { time = Round1(bossTime), type = StageEventType.Boss });
             stage.SortEvents();
+        }
+
+        // ---------------------------------------------------------------- Horda
+
+        /// <summary>
+        /// Ondas de inimigos de 1 ou mais fileiras (alguns segundos entre ondas, 0,7 s entre fileiras). Não encosta nos portões,
+        /// obstáculos e caixotes: uma onda que cairia perto de um deles é adiada.
+        /// </summary>
+        private static void AddHordeWaves(StageConfigSO stage, DifficultyCurveSO curve, float t01, int stageNumber, float first, float last)
+        {
+            Random rng = new Random(curve.seed * 31 + stageNumber * 7919 + 17);
+            float interval = Mathf.Max(0.8f, curve.hordeInterval.Evaluate(t01));
+            float groupSize = curve.hordeGroupSize.Evaluate(t01);
+            float rowsValue = Mathf.Max(1f, curve.hordeRows.Evaluate(t01));
+
+            float time = first;
+            while (time < last)
+            {
+                int perRow = Mathf.Clamp(Mathf.RoundToInt(groupSize + (float)(rng.NextDouble() * 2.0 - 1.0)), 1, HORDE_MAX_PER_ROW);
+                int rows = Mathf.Max(1, Mathf.FloorToInt(rowsValue + (float)rng.NextDouble()));
+
+                for (int row = 0; row < rows; row++)
+                {
+                    float at = ClearOfObstacles(stage, time + row * HORDE_ROW_GAP);
+                    if (at >= last) break;
+                    AddEnemies(stage, rng, Round1(at), false, perRow);
+                }
+
+                time += interval * (0.85f + 0.3f * (float)rng.NextDouble());
+            }
+        }
+
+        private static float ClearOfObstacles(StageConfigSO stage, float time)
+        {
+            // O tempo só avança (no máximo uma passada por evento bloqueador), então termina sempre. Uma versão anterior
+            // repetia "enquanto mexer" e travava por arredondamento de float (|e.time - (e.time + 0,8)| dava 0,79999995 < 0,8).
+            for (int pass = 0; pass < stage.events.Count + 1; pass++)
+            {
+                bool moved = false;
+                for (int i = 0; i < stage.events.Count; i++)
+                {
+                    StageEvent e = stage.events[i];
+                    bool blocking = e.type == StageEventType.GatePair || e.type == StageEventType.Concrete
+                                    || e.type == StageEventType.Barrel || e.type == StageEventType.WeaponCrate;
+                    if (!blocking || Mathf.Abs(e.time - time) >= HORDE_GATE_CLEARANCE) continue;
+
+                    float candidate = e.time + HORDE_GATE_CLEARANCE;
+                    if (candidate > time + 1e-3f)
+                    {
+                        time = candidate;
+                        moved = true;
+                    }
+                }
+
+                if (!moved) break;
+            }
+
+            return time;
         }
 
         // ---------------------------------------------------------------- Eventos

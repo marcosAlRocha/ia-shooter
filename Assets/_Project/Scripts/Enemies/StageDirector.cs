@@ -170,7 +170,8 @@ namespace Vanguard
         {
             Register(gatePrefab, 16, 64);
             // Pré-aquecer o pior caso (cena de stress: 50 inimigos vivos) para nunca haver Instantiate em combate.
-            Register(enemyPrefab, 64, 128);
+            // Hordas (Issue 6.7): até ~60 vivos de uma vez nas fases finais, com folga.
+            Register(enemyPrefab, 96, 192);
             Register(armoredPrefab, 16, 32);
             Register(barrelPrefab, 8, 32);
             Register(concretePrefab, 8, 32);
@@ -293,7 +294,8 @@ namespace Vanguard
             GameObject prefab = BossPrefabForStage();
             if (prefab == null || bossSpawned) return;
 
-            Vector3 position = new Vector3(0f, 0f, BOSS_SPAWN_Z);
+            // O boss nasce logo acima do que aparece na tela (e fora do alcance dos tiros): nunca é atingido antes de ser visto.
+            Vector3 position = new Vector3(0f, 0f, CombatBounds.BossSpawnZ(BOSS_SPAWN_Z));
             GameObject instance = poolManager.Get(prefab, position, Quaternion.identity);
             if (BossController.TryGet(instance, out BossController boss))
             {
