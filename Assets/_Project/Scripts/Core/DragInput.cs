@@ -29,6 +29,19 @@ namespace Vanguard
 
         public bool IsDragging => processor.IsDragging;
 
+        /// <summary>
+        /// O arrasto só controla a tropa durante a partida (Playing e BossFight). No menu e nas telas de
+        /// vitória e derrota ele é ignorado. Sem GameManager (testes isolados) o controle fica liberado.
+        /// </summary>
+        public bool ControlEnabled
+        {
+            get
+            {
+                GameManager manager = GameManager.Instance;
+                return manager == null || manager.State == GameState.Playing || manager.State == GameState.BossFight;
+            }
+        }
+
         public float LaneLimitX => laneLimitX;
 
         private void Awake()
@@ -84,6 +97,12 @@ namespace Vanguard
         {
             if (!processor.IsDragging) return;
 
+            if (!ControlEnabled)
+            {
+                processor.End(); // o estado mudou no meio do arrasto (ex.: fim de fase): solta
+                return;
+            }
+
             float worldPerPixel = worldUnitsPerScreenWidth / Mathf.Max(1, Screen.width);
             float delta = processor.Move(positionAction.ReadValue<Vector2>().x, worldPerPixel);
             TargetX = Mathf.Clamp(TargetX + delta, -laneLimitX, laneLimitX);
@@ -91,6 +110,8 @@ namespace Vanguard
 
         private void OnPressStarted(InputAction.CallbackContext context)
         {
+            if (!ControlEnabled) return;
+
             processor.Begin(positionAction.ReadValue<Vector2>().x);
         }
 

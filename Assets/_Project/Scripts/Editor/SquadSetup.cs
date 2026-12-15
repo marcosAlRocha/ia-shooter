@@ -150,6 +150,12 @@ namespace Vanguard.EditorTools
             so.FindProperty("soldierPrefab").objectReferenceValue = soldierPrefab;
             so.FindProperty("triggerCollider").objectReferenceValue = box;
             so.FindProperty("counterLabel").objectReferenceValue = label;
+
+            // Rótulos que somem junto com os soldados no menu.
+            SerializedProperty hidden = so.FindProperty("hiddenWithSquad");
+            hidden.arraySize = 2;
+            hidden.GetArrayElementAtIndex(0).objectReferenceValue = labelObject;
+            hidden.GetArrayElementAtIndex(1).objectReferenceValue = weaponLabelObject;
             so.FindProperty("squadCountChanged").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<IntEventSO>(COUNT_EVENT_PATH);
             so.FindProperty("squadDamaged").objectReferenceValue =

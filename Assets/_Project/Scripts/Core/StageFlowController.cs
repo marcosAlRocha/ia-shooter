@@ -76,6 +76,7 @@ namespace Vanguard
 
         private void Start()
         {
+            SetSquadVisible(false); // a cena abre no menu: sem tropa à mostra
             AnnounceCurrentStage();
         }
 
@@ -122,6 +123,7 @@ namespace Vanguard
             GameManager manager = GameManager.Instance;
             if (manager != null) manager.SetState(GameState.Menu);
 
+            SetSquadVisible(false);
             AnnounceCurrentStage();
         }
 
@@ -155,7 +157,14 @@ namespace Vanguard
 
             director.Stop();
             ResetWorld();
+            SetSquadVisible(true);
             director.BeginStage(catalog.Get(clamped));
+        }
+
+        private static void SetSquadVisible(bool visible)
+        {
+            SquadManager squad = SquadManager.Instance;
+            if (squad != null) squad.SetPresentationVisible(visible);
         }
 
         /// <summary>Limpa a pista e devolve a tropa ao estado inicial, sem criar nem destruir objetos.</summary>

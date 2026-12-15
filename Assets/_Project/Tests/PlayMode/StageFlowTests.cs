@@ -388,5 +388,89 @@ namespace Vanguard.Tests
 
             Assert.AreEqual(3, PlayerProgress.Instance.CurrentStageIndex, "No meio da fase o progresso não é mexido.");
         }
+
+        // ---------------------------------------------------------------- Tropa escondida e sem controle no menu
+
+        private static int ActiveSoldiers()
+        {
+            int n = 0;
+            foreach (Transform child in SquadManager.Instance.transform)
+            {
+                if (child.gameObject.activeSelf && child.name.StartsWith("Soldier")) n++;
+            }
+
+            return n;
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_HidesTheSquad_AndBlocksTheControl()
+        {
+            yield return null;
+
+            Assert.AreEqual(GameState.Menu, Game.State);
+            Assert.IsFalse(SquadManager.Instance.PresentationVisible);
+            Assert.AreEqual(0, ActiveSoldiers(), "Nenhum soldado à mostra no menu.");
+            Assert.IsFalse(IsVisible("CounterLabel"));
+            Assert.IsFalse(IsVisible("WeaponLabel"));
+            Assert.IsFalse(DragInput.Instance.ControlEnabled, "O arrasto não controla nada no menu.");
+        }
+
+        [UnityTest]
+        public IEnumerator Playing_ShowsTheSquad_AndAllowsTheControl()
+        {
+            Click("PlayButton");
+            yield return null;
+
+            Assert.IsTrue(SquadManager.Instance.PresentationVisible);
+            Assert.AreEqual(SquadManager.Instance.StartCount, ActiveSoldiers());
+            Assert.IsTrue(IsVisible("CounterLabel"));
+            Assert.IsTrue(IsVisible("WeaponLabel"));
+            Assert.IsTrue(DragInput.Instance.ControlEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator ResultScreens_KeepTheSquadVisible_ButTakeAwayTheControl()
+        {
+            Click("PlayButton");
+            yield return null;
+
+            Game.SetState(GameState.Victory);
+            yield return null;
+
+            Assert.IsTrue(SquadManager.Instance.PresentationVisible, "A tropa continua atrás da tela de vitória.");
+            Assert.IsFalse(DragInput.Instance.ControlEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator BackToTheMenu_HidesTheSquadAgain()
+        {
+            Click("PlayButton");
+            yield return null;
+            Game.SetState(GameState.Victory);
+            yield return null;
+
+            Click("MenuButton");
+            yield return null;
+
+            Assert.IsFalse(SquadManager.Instance.PresentationVisible);
+            Assert.AreEqual(0, ActiveSoldiers());
+            Assert.IsFalse(DragInput.Instance.ControlEnabled);
+        }
+
+        [UnityTest]
+        public IEnumerator RetryAfterDefeat_ShowsTheSquadAgain()
+        {
+            Click("PlayButton");
+            yield return null;
+            SquadManager.Instance.TakeDamage(SquadManager.Instance.ActiveCount);
+            yield return null;
+
+            Click("RetryButton");
+            yield return null;
+
+            Assert.IsTrue(SquadManager.Instance.PresentationVisible);
+            Assert.AreEqual(SquadManager.Instance.StartCount, ActiveSoldiers());
+            Assert.IsTrue(DragInput.Instance.ControlEnabled);
+        }
     }
 }
