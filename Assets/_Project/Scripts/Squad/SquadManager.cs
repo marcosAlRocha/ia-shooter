@@ -95,6 +95,18 @@ namespace Vanguard
 
         public int VisibleCount => visibleCount;
 
+        /// <summary>Raio de contato da formação (espiral dos soldados visíveis + corpo do soldado).</summary>
+        public float ContactRadius => SquadContact.ContactRadius(visibleCount, spacing);
+
+        /// <summary>
+        /// Verdadeiro se o alvo toca o círculo da formação (plano XZ). O trigger quadrado só detecta a aproximação;
+        /// o dano de inimigos, concreto, barril e boss exige este teste (Issue 6.16).
+        /// </summary>
+        public bool Touches(Bounds target)
+        {
+            return SquadContact.Touches(cachedTransform.position, ContactRadius, target);
+        }
+
         /// <summary>Multiplicador de dano dos disparos (1 até 100 soldados; acima, activeCount/100).</summary>
         public float DamageMultiplier => SquadRules.DamageMultiplier(activeCount);
 
@@ -103,6 +115,10 @@ namespace Vanguard
             Instance = this;
             cachedTransform = transform;
             FermatSpiral.Fill(offsets, SquadRules.VISUAL_CAP, spacing);
+
+            // O dano por contato usa OnTriggerStay nos alvos: um corpo kinematic parado dormiria e o Unity deixaria
+            // de enviar o Stay. Sem sono, a tropa parada continua sendo tocada (Issue 6.16).
+            if (TryGetComponent(out Rigidbody body)) body.sleepThreshold = 0f;
 
             // Fases fixas e determinísticas: evita soldados sincronizados sem usar Random por frame.
             for (int i = 0; i < phases.Length; i++) phases[i] = i * 0.73f;
@@ -309,7 +325,7 @@ namespace Vanguard
         {
             if (triggerCollider == null) return;
 
-            float radius = FermatSpiral.Radius(Mathf.Max(1, visibleCount), spacing) + 0.35f;
+            float radius = SquadContact.TriggerHalfSize(visibleCount, spacing);
             triggerCollider.center = new Vector3(0f, 0.5f, 0f);
             triggerCollider.size = new Vector3(radius * 2f, 1f, radius * 2f);
         }
