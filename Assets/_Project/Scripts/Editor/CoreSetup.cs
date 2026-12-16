@@ -43,6 +43,7 @@ namespace Vanguard.EditorTools
             ("RequestBuyUpgrade", typeof(IntEventSO)),
             ("MenuState", typeof(MenuStateEventSO)),
             ("RequestToggleSetting", typeof(IntEventSO)),
+            ("RequestResetStats", typeof(GameEventSO)),
             ("PlayerDragged", typeof(GameEventSO)),
             ("TutorialHint", typeof(IntEventSO)),
             ("StageProgress", typeof(FloatEventSO)),
