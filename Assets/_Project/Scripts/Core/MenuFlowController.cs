@@ -25,6 +25,9 @@ namespace Vanguard
         [Tooltip("Comando: ligar ou desligar uma opção (valor = SettingType).")]
         [SerializeField] private IntEventSO requestToggleSetting;
 
+        [Tooltip("Comando: zerar ouro, tropa, poder de fogo e fase (botão de teste).")]
+        [SerializeField] private GameEventSO requestResetStats;
+
         [Tooltip("Fase selecionada mudou (início, recomeço, volta ao menu): atualiza a tela.")]
         [SerializeField] private IntEventSO stageNumberChanged;
 
@@ -36,6 +39,7 @@ namespace Vanguard
             if (requestStageStep != null) requestStageStep.RegisterListener(OnStageStep);
             if (requestBuyUpgrade != null) requestBuyUpgrade.RegisterListener(OnBuyUpgrade);
             if (requestToggleSetting != null) requestToggleSetting.RegisterListener(OnToggleSetting);
+            if (requestResetStats != null) requestResetStats.RegisterListener(OnResetStats);
             if (stageNumberChanged != null) stageNumberChanged.RegisterListener(OnStageNumber);
         }
 
@@ -44,6 +48,7 @@ namespace Vanguard
             if (requestStageStep != null) requestStageStep.UnregisterListener(OnStageStep);
             if (requestBuyUpgrade != null) requestBuyUpgrade.UnregisterListener(OnBuyUpgrade);
             if (requestToggleSetting != null) requestToggleSetting.UnregisterListener(OnToggleSetting);
+            if (requestResetStats != null) requestResetStats.UnregisterListener(OnResetStats);
             if (stageNumberChanged != null) stageNumberChanged.UnregisterListener(OnStageNumber);
         }
 
@@ -88,6 +93,20 @@ namespace Vanguard
 
             progress.ToggleSetting((SettingType)type);
             Publish();
+        }
+
+        private void OnResetStats()
+        {
+            if (!InMenu()) return;
+
+            PlayerProgress progress = PlayerProgress.Instance;
+            if (progress == null) return;
+
+            progress.ResetStats();
+
+            // Atualiza o número da fase; o retorno deste evento republica o estado.
+            if (stageNumberChanged != null) stageNumberChanged.Raise(1);
+            else Publish();
         }
 
         private void OnStageNumber(int number)

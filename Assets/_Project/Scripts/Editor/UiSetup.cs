@@ -23,6 +23,7 @@ namespace Vanguard.EditorTools
         private static readonly Color DIM = new Color(0.03f, 0.05f, 0.1f, 0.78f);
         private static readonly Color GREEN = new Color(0.12f, 0.62f, 0.3f);
         private static readonly Color BLUE = new Color(0f, 0.55f, 0.85f);
+        private static readonly Color RED = new Color(0.75f, 0.2f, 0.18f);
         private static readonly Color GRAY = new Color(0.35f, 0.38f, 0.45f);
 
         [MenuItem("Vanguard/Setup/UI")]
@@ -292,6 +293,13 @@ namespace Vanguard.EditorTools
             GameObject restart = CreateButton(panel.transform, "RestartButton", "RECOMEÇAR DA FASE 1",
                 new Vector2(0f, -660f), new Vector2(760f, 120f), GRAY, null);
             restart.transform.Find("Label").GetComponent<TMP_Text>().fontSize = 40f;
+
+            // Botão de teste: zera ouro, tropa e poder de fogo (canto superior direito, ao lado do ouro).
+            GameObject reset = CreateButton(panel.transform, "ResetStatsButton", "RESET\nSTATS",
+                new Vector2(430f, 690f), new Vector2(200f, 100f), RED, "RequestResetStats");
+            TMP_Text resetLabel = reset.transform.Find("Label").GetComponent<TMP_Text>();
+            resetLabel.fontSize = 30f;
+            resetLabel.textWrappingMode = TextWrappingModes.Normal;
             return panel;
         }
 

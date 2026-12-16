@@ -74,6 +74,15 @@ namespace Vanguard
             return Save();
         }
 
+        /// <summary>Zera fase, ouro e melhorias (botão de teste do menu), aplica ao jogo e grava.</summary>
+        public bool ResetStats()
+        {
+            Data.ResetStats();
+            selectedStageIndex = 0;
+            ApplyUpgrades();
+            return Save();
+        }
+
         /// <summary>Escolhe a fase a jogar, limitada à fase liberada.</summary>
         public void SelectStage(int index)
         {
