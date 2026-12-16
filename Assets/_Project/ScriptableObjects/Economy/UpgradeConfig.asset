@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: UpgradeConfig
   m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.UpgradeConfigSO
   squadPerLevel: 1
-  firePowerPerLevel: 0.05
+  firePowerPerLevel: 0.04
   startSquad:
     baseCost: 75
     tiers:

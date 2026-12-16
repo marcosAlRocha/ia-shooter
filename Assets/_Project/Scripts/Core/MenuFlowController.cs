@@ -156,7 +156,7 @@ namespace Vanguard
             state.startSquad = Info(data, config, UpgradeType.StartSquad,
                 squadBase + UpgradeRules.StartSquadBonus(data.startSquadLevel, config.squadPerLevel));
             state.firePower = Info(data, config, UpgradeType.FirePower,
-                UpgradeRules.Percent(data.firePowerLevel, config.firePowerPerLevel));
+                UpgradeRules.FirePowerPercent(data.firePowerLevel, config.firePowerPerLevel));
             return state;
         }
 
