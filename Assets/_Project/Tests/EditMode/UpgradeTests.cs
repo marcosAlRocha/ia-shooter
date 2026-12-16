@@ -48,7 +48,7 @@ namespace Vanguard.Tests
         [Test]
         public void Cost_IsMonotonicAndNeverBelowOne()
         {
-            foreach (UpgradeType type in new[] { UpgradeType.StartSquad, UpgradeType.FirePower, UpgradeType.GoldBonus })
+            foreach (UpgradeType type in new[] { UpgradeType.StartSquad, UpgradeType.FirePower })
             {
                 UpgradeCurve curve = config.Curve(type);
                 int previous = 0;
@@ -96,12 +96,12 @@ namespace Vanguard.Tests
             data.gold = 100000;
 
             UpgradeRules.TryBuy(data, config, UpgradeType.FirePower);
-            UpgradeRules.TryBuy(data, config, UpgradeType.GoldBonus);
-            UpgradeRules.TryBuy(data, config, UpgradeType.GoldBonus);
+            UpgradeRules.TryBuy(data, config, UpgradeType.StartSquad);
+            UpgradeRules.TryBuy(data, config, UpgradeType.StartSquad);
 
-            Assert.AreEqual(0, data.startSquadLevel);
+            Assert.AreEqual(2, data.startSquadLevel);
             Assert.AreEqual(1, data.firePowerLevel);
-            Assert.AreEqual(2, data.goldBonusLevel);
+            Assert.AreEqual(0, data.goldBonusLevel, "Ganhos de Ouro não existe mais: o campo do save não é tocado.");
         }
 
         [Test]
@@ -121,9 +121,9 @@ namespace Vanguard.Tests
         public void TryBuy_ExactGold_Works_AndLeavesZero()
         {
             SaveData data = SaveData.CreateNew();
-            data.gold = UpgradeRules.Cost(config.goldBonus, 0);
+            data.gold = UpgradeRules.Cost(config.startSquad, 0);
 
-            Assert.IsTrue(UpgradeRules.TryBuy(data, config, UpgradeType.GoldBonus));
+            Assert.IsTrue(UpgradeRules.TryBuy(data, config, UpgradeType.StartSquad));
             Assert.AreEqual(0, data.gold);
         }
 
@@ -236,7 +236,7 @@ namespace Vanguard.Tests
         public void MenuState_FreshSave_ShowsStageOneAndAffordabilityFromGold()
         {
             SaveData data = SaveData.CreateNew();
-            MenuState state = MenuFlowController.Build(data, 0, 30, config, 10, 0.1f);
+            MenuState state = MenuFlowController.Build(data, 0, 30, config, 10);
 
             Assert.AreEqual(1, state.selectedStage);
             Assert.AreEqual(1, state.unlockedStage);
@@ -256,15 +256,13 @@ namespace Vanguard.Tests
             data.gold = 100000;
             data.startSquadLevel = 4;
             data.firePowerLevel = 3;
-            data.goldBonusLevel = 2;
 
-            MenuState state = MenuFlowController.Build(data, 2, 30, config, 10, 0.1f);
+            MenuState state = MenuFlowController.Build(data, 2, 30, config, 10);
 
             Assert.AreEqual(3, state.selectedStage);
             Assert.AreEqual(7, state.unlockedStage);
             Assert.AreEqual(14, state.startSquad.effect);
             Assert.AreEqual(15, state.firePower.effect);
-            Assert.AreEqual(20, state.goldBonus.effect);
             Assert.IsTrue(state.startSquad.affordable);
             Assert.AreEqual(UpgradeRules.Cost(config.firePower, 3), state.firePower.cost);
         }
@@ -272,16 +270,16 @@ namespace Vanguard.Tests
         [Test]
         public void MenuState_MaxedUpgrade_HasNoCostAndIsNotAffordable()
         {
-            config.goldBonus = Curve(10, 1f, 2);
+            config.firePower = Curve(10, 1f, 2);
             SaveData data = SaveData.CreateNew();
             data.gold = 9999;
-            data.goldBonusLevel = 2;
+            data.firePowerLevel = 2;
 
-            MenuState state = MenuFlowController.Build(data, 0, 30, config, 10, 0.1f);
+            MenuState state = MenuFlowController.Build(data, 0, 30, config, 10);
 
-            Assert.IsTrue(state.goldBonus.maxed);
-            Assert.AreEqual(0, state.goldBonus.cost);
-            Assert.IsFalse(state.goldBonus.affordable);
+            Assert.IsTrue(state.firePower.maxed);
+            Assert.AreEqual(0, state.firePower.cost);
+            Assert.IsFalse(state.firePower.affordable);
         }
 
         [Test]
@@ -289,7 +287,7 @@ namespace Vanguard.Tests
         {
             SaveData data = SaveData.CreateNew();
             data.firePowerLevel = 5;
-            MenuState state = MenuFlowController.Build(data, 0, 30, config, 10, 0.1f);
+            MenuState state = MenuFlowController.Build(data, 0, 30, config, 10);
 
             Assert.AreEqual(5, state.Get((int)UpgradeType.FirePower).level);
             Assert.AreEqual(0, state.Get((int)UpgradeType.StartSquad).level);
@@ -300,7 +298,7 @@ namespace Vanguard.Tests
         {
             SaveData data = SaveData.CreateNew();
             data.gold = 12;
-            MenuState state = MenuFlowController.Build(data, 0, 30, null, 10, 0.1f);
+            MenuState state = MenuFlowController.Build(data, 0, 30, null, 10);
 
             Assert.AreEqual(12, state.gold);
             Assert.AreEqual(1, state.selectedStage);
@@ -340,9 +338,77 @@ namespace Vanguard.Tests
         {
             Assert.AreEqual(1, config.squadPerLevel, "Tropa Inicial: +1 por nível");
             Assert.AreEqual(0.05f, config.firePowerPerLevel, 1e-5f, "Poder de Fogo: +5% por nível");
-            foreach (UpgradeType type in new[] { UpgradeType.StartSquad, UpgradeType.FirePower, UpgradeType.GoldBonus })
+            foreach (UpgradeType type in new[] { UpgradeType.StartSquad, UpgradeType.FirePower })
             {
-                Assert.Greater(config.Curve(type).costGrowth, 1f, $"{type}: custo deve ser crescente");
+                Assert.IsNotEmpty(config.Curve(type).tiers, $"{type}: preço fixo por faixas (Economia v2)");
+            }
+        }
+
+        // ---------------------------------------------------------------- Economia v2: preço fixo por faixas
+
+        [Test]
+        public void Cost_Tiers_AreFixedPerTier_AndLastTierRepeats()
+        {
+            UpgradeCurve curve = new UpgradeCurve
+            {
+                maxLevel = 30,
+                tiers = new[] { new CostTier { untilLevel = 3, cost = 10 }, new CostTier { untilLevel = 5, cost = 100 } }
+            };
+
+            Assert.AreEqual(10, UpgradeRules.Cost(curve, 0));
+            Assert.AreEqual(10, UpgradeRules.Cost(curve, 2));
+            Assert.AreEqual(100, UpgradeRules.Cost(curve, 3));
+            Assert.AreEqual(100, UpgradeRules.Cost(curve, 4));
+            Assert.AreEqual(100, UpgradeRules.Cost(curve, 29), "depois da última faixa vale o preço dela");
+            Assert.AreEqual(10, UpgradeRules.Cost(curve, -4), "nível negativo é tratado como 0");
+        }
+
+        [Test]
+        public void ShippedConfig_HasFixedTieredPrices_WithWallAtTheEnd()
+        {
+            AssertTiers(config.startSquad, 30, new[] { (8, 75), (18, 1000), (30, 6000) });
+            AssertTiers(config.firePower, 30, new[] { (8, 150), (15, 1500), (30, 9000) });
+        }
+
+        [Test]
+        public void ShippedAsset_MatchesTheDefaults()
+        {
+            UpgradeConfigSO asset = AssetDatabase.LoadAssetAtPath<UpgradeConfigSO>("Assets/_Project/ScriptableObjects/Economy/UpgradeConfig.asset");
+            Assert.NotNull(asset);
+            AssertTiers(asset.startSquad, 30, new[] { (8, 75), (18, 1000), (30, 6000) });
+            AssertTiers(asset.firePower, 30, new[] { (8, 150), (15, 1500), (30, 9000) });
+        }
+
+        [Test]
+        public void ShippedPrices_MaximizeEverythingInAbout9CompletedRuns()
+        {
+            // Uma partida completa rende ~25 mil de ouro (Docs/economia_modelo.py); a parede deve pedir ~9 partidas.
+            long total = 0;
+            foreach (UpgradeCurve curve in new[] { config.startSquad, config.firePower })
+            {
+                for (int level = 0; level < UpgradeRules.MaxLevel(curve); level++) total += UpgradeRules.Cost(curve, level);
+            }
+
+            Assert.AreEqual(229300L, total);
+        }
+
+        [Test]
+        public void ShippedGoldConfig_PaysNoVictoryBonus()
+        {
+            GoldConfigSO gold = AssetDatabase.LoadAssetAtPath<GoldConfigSO>("Assets/_Project/ScriptableObjects/Economy/GoldConfig.asset");
+            Assert.NotNull(gold);
+            Assert.AreEqual(0, gold.victoryBonusBase, "o ouro vem só dos inimigos derrotados");
+            Assert.AreEqual(0, gold.victoryBonusPerStage);
+        }
+
+        private static void AssertTiers(UpgradeCurve curve, int maxLevel, (int untilLevel, int cost)[] expected)
+        {
+            Assert.AreEqual(maxLevel, curve.maxLevel);
+            Assert.AreEqual(expected.Length, curve.tiers.Length);
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Assert.AreEqual(expected[i].untilLevel, curve.tiers[i].untilLevel, $"faixa {i}: nível");
+                Assert.AreEqual(expected[i].cost, curve.tiers[i].cost, $"faixa {i}: preço");
             }
         }
 

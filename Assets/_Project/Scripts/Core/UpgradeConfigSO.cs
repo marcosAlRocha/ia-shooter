@@ -7,16 +7,32 @@ namespace Vanguard
     public enum UpgradeType
     {
         StartSquad = 0,
-        FirePower = 1,
-        GoldBonus = 2
+        FirePower = 1
     }
 
-    /// <summary>Curva de custo de uma melhoria: <c>custo(nível) = custoBase × crescimento^nível</c>.</summary>
+    /// <summary>Uma faixa de preço FIXO: os níveis abaixo de <c>untilLevel</c> (ainda não comprados) custam <c>cost</c> cada.</summary>
+    [Serializable]
+    public struct CostTier
+    {
+        [Tooltip("Faixa vale enquanto o nível atual for menor que este valor (nível 0 compra o 1º).")]
+        [Min(1)] public int untilLevel;
+
+        [Tooltip("Ouro por nível nesta faixa (preço fixo).")]
+        [Min(1)] public int cost;
+    }
+
+    /// <summary>
+    /// Curva de custo de uma melhoria. Com <see cref="tiers"/> o preço é FIXO por faixa (Economia v2: números que o jogador
+    /// entende e que a loja de ouro pode vender); sem faixas vale o custo exponencial <c>custoBase × crescimento^nível</c>.
+    /// </summary>
     [Serializable]
     public class UpgradeCurve
     {
         [Tooltip("Custo de comprar o nível 1 (a partir do nível 0).")]
         [Min(1)] public int baseCost = 50;
+
+        [Tooltip("Faixas de preço fixo, em ordem. Depois da última, vale o preço dela. Vazio = usa baseCost × costGrowth^nível.")]
+        public CostTier[] tiers;
 
         [Tooltip("Fator multiplicativo do custo a cada nível (1 = custo constante).")]
         [Min(1f)] public float costGrowth = 1.3f;
@@ -37,17 +53,24 @@ namespace Vanguard
         [Min(0f)] public float firePowerPerLevel = 0.05f;
 
         [Header("Custo (ouro)")]
-        public UpgradeCurve startSquad = new UpgradeCurve { baseCost = 40, costGrowth = 1.30f, maxLevel = 30 };
-        public UpgradeCurve firePower = new UpgradeCurve { baseCost = 60, costGrowth = 1.35f, maxLevel = 30 };
-        public UpgradeCurve goldBonus = new UpgradeCurve { baseCost = 50, costGrowth = 1.35f, maxLevel = 30 };
+        public UpgradeCurve startSquad = new UpgradeCurve
+        {
+            baseCost = 75, costGrowth = 1f, maxLevel = 30,
+            tiers = new[] { new CostTier { untilLevel = 8, cost = 75 }, new CostTier { untilLevel = 18, cost = 1000 }, new CostTier { untilLevel = 30, cost = 6000 } }
+        };
+
+        public UpgradeCurve firePower = new UpgradeCurve
+        {
+            baseCost = 150, costGrowth = 1f, maxLevel = 30,
+            tiers = new[] { new CostTier { untilLevel = 8, cost = 150 }, new CostTier { untilLevel = 15, cost = 1500 }, new CostTier { untilLevel = 30, cost = 9000 } }
+        };
 
         public UpgradeCurve Curve(UpgradeType type)
         {
             switch (type)
             {
                 case UpgradeType.StartSquad: return startSquad;
-                case UpgradeType.FirePower: return firePower;
-                default: return goldBonus;
+                default: return firePower;
             }
         }
     }

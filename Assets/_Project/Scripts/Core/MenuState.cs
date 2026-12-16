@@ -32,7 +32,6 @@ namespace Vanguard
         public int gold;
         public UpgradeInfo startSquad;
         public UpgradeInfo firePower;
-        public UpgradeInfo goldBonus;
 
         // Opções (true = ligada).
         public bool sfxOn;
@@ -44,8 +43,7 @@ namespace Vanguard
             switch (type)
             {
                 case (int)UpgradeType.StartSquad: return startSquad;
-                case (int)UpgradeType.FirePower: return firePower;
-                default: return goldBonus;
+                default: return firePower;
             }
         }
     }

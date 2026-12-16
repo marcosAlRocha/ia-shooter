@@ -125,8 +125,6 @@ namespace Vanguard
         /// <summary>Aplica ao jogo os níveis de melhoria guardados no save.</summary>
         public void ApplyUpgrades()
         {
-            GoldManager gold = GoldManager.Instance;
-            if (gold != null) gold.GoldBonusLevel = Data.goldBonusLevel;
             if (upgrades == null) return;
 
             SquadManager squad = SquadManager.Instance;

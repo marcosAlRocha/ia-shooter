@@ -12,6 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7895e6d3d3c45f4dbf178660086063d, type: 3}
   m_Name: GoldConfig
   m_EditorClassIdentifier: Vanguard.Runtime::Vanguard.GoldConfigSO
-  bonusPerLevel: 0.1
-  victoryBonusBase: 20
-  victoryBonusPerStage: 5
+  victoryBonusBase: 0
+  victoryBonusPerStage: 0

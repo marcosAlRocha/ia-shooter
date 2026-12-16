@@ -138,6 +138,7 @@ namespace Vanguard
             {
                 Set(victoryTitle, $"FASE {result.stageNumber} CONCLUÍDA!");
                 Set(victoryGold, $"Ouro: +{result.goldEarned}");
+                if (victoryBonus != null) victoryBonus.gameObject.SetActive(result.victoryBonus > 0); // sem bônus na Economia v2
                 Set(victoryBonus, $"Bônus de vitória: +{result.victoryBonus}");
                 Set(victoryTotal, $"Total: {result.totalGold}");
                 if (nextStageButton != null) nextStageButton.SetActive(result.hasNextStage);
