@@ -5,15 +5,14 @@ namespace Vanguard
     /// <summary>Regras puras das melhorias permanentes: custo, compra e efeito de cada nível (sem MonoBehaviour).</summary>
     public static class UpgradeRules
     {
-        public const int COUNT = 3;
+        public const int COUNT = 2;
 
         public static int GetLevel(SaveData data, UpgradeType type)
         {
             switch (type)
             {
                 case UpgradeType.StartSquad: return data.startSquadLevel;
-                case UpgradeType.FirePower: return data.firePowerLevel;
-                default: return data.goldBonusLevel;
+                default: return data.firePowerLevel;
             }
         }
 
@@ -22,8 +21,7 @@ namespace Vanguard
             switch (type)
             {
                 case UpgradeType.StartSquad: data.startSquadLevel = level; break;
-                case UpgradeType.FirePower: data.firePowerLevel = level; break;
-                default: data.goldBonusLevel = level; break;
+                default: data.firePowerLevel = level; break;
             }
         }
 
@@ -41,6 +39,17 @@ namespace Vanguard
         /// <summary>Custo de subir de <paramref name="level"/> para o próximo nível. Nunca é menor que 1 e satura em int.MaxValue.</summary>
         public static int Cost(UpgradeCurve curve, int level)
         {
+            int safeLevel = System.Math.Max(0, level);
+            if (curve.tiers != null && curve.tiers.Length > 0)
+            {
+                for (int i = 0; i < curve.tiers.Length; i++)
+                {
+                    if (safeLevel < curve.tiers[i].untilLevel) return System.Math.Max(1, curve.tiers[i].cost);
+                }
+
+                return System.Math.Max(1, curve.tiers[curve.tiers.Length - 1].cost);
+            }
+
             double cost = System.Math.Max(1, curve.baseCost) * System.Math.Pow(System.Math.Max(1f, curve.costGrowth), System.Math.Max(0, level));
             return (int)System.Math.Min(int.MaxValue, System.Math.Max(1.0, System.Math.Round(cost)));
         }

@@ -4,7 +4,7 @@ namespace Vanguard
 {
     /// <summary>
     /// Ouro da partida. Escuta <c>GoldDropped</c> (inimigos e boss mortos por tiro), coleta automaticamente
-    /// aplicando o bônus de "Ganhos de Ouro", soma o bônus de vitória e publica <c>GoldChanged</c>.
+    /// soma o bônus de vitória e publica <c>GoldChanged</c>.
     /// O ouro da partida é commitado ao save pelo fluxo de fim de fase (Issue 3.6 / Epic 5).
     /// </summary>
     public sealed class GoldManager : MonoBehaviour
@@ -13,8 +13,6 @@ namespace Vanguard
         [Tooltip("Bônus por nível e bônus de vitória.")]
         [SerializeField] private GoldConfigSO config;
 
-        [Tooltip("Nível de 'Ganhos de Ouro' (goldBonusLevel do save).")]
-        [Min(0)] [SerializeField] private int goldBonusLevel;
 
         [Header("Eventos escutados")]
         [Tooltip("Ouro base dropado por kill (inimigo ou boss).")]
@@ -41,11 +39,6 @@ namespace Vanguard
         /// <summary>Bônus de vitória pago nesta partida (0 se ainda não venceu).</summary>
         public int LastVictoryBonus { get; private set; }
 
-        public int GoldBonusLevel
-        {
-            get => goldBonusLevel;
-            set => goldBonusLevel = Mathf.Max(0, value);
-        }
 
         public GoldConfigSO Config
         {
@@ -77,11 +70,10 @@ namespace Vanguard
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Coleta automática de um drop. Retorna o ouro efetivamente ganho (com bônus).</summary>
+        /// <summary>Coleta automática de um drop. Retorna o ouro efetivamente ganho ((sem bônus: o ouro vem só dos inimigos e do boss)).</summary>
         public int Collect(int baseAmount)
         {
-            float perLevel = config != null ? config.bonusPerLevel : 0f;
-            int gained = GoldRules.ApplyBonus(baseAmount, goldBonusLevel, perLevel);
+            int gained = baseAmount;
             if (gained <= 0) return 0;
 
             runGold += gained;

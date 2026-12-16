@@ -25,7 +25,6 @@ namespace Vanguard.Tests
             goldChanged.RegisterListener(v => totals.Add(v));
 
             config = Track(ScriptableObject.CreateInstance<GoldConfigSO>());
-            config.bonusPerLevel = 0.1f;
             config.victoryBonusBase = 20;
             config.victoryBonusPerStage = 5;
 
@@ -66,14 +65,13 @@ namespace Vanguard.Tests
         }
 
         [UnityTest]
-        public IEnumerator GoldBonusLevel_MultipliesEveryDrop()
+        public IEnumerator Drop_IsCollectedAsIs_WithoutBonus()
         {
             yield return null;
-            gold.GoldBonusLevel = 5; // +50%
 
             goldDropped.Raise(10);
 
-            Assert.AreEqual(15, gold.RunGold);
+            Assert.AreEqual(10, gold.RunGold);
         }
 
         [UnityTest]
@@ -119,18 +117,17 @@ namespace Vanguard.Tests
         }
 
         [UnityTest]
-        public IEnumerator Victory_BonusIsScaledByStageGoldAndBonusLevel()
+        public IEnumerator Victory_BonusIsScaledByStageGold()
         {
             yield return null;
             StageConfigSO stage = Track(ScriptableObject.CreateInstance<StageConfigSO>());
             stage.stageNumber = 1;
             stage.goldMultiplier = 2f;
             CreateDirectorWith(stage);
-            gold.GoldBonusLevel = 10; // +100%
 
             victory.Raise();
 
-            Assert.AreEqual(80, gold.RunGold, "20 x 2 (fase) x 2 (nível 10)");
+            Assert.AreEqual(40, gold.RunGold, "20 x 2 (fase)");
         }
 
         [UnityTest]
@@ -158,10 +155,9 @@ namespace Vanguard.Tests
         // ---------------------------------------------------------------- Integração com inimigos e boss
 
         [UnityTest]
-        public IEnumerator KillingAnEnemy_DropsGold_ScaledByStageAndLevel()
+        public IEnumerator KillingAnEnemy_DropsGold_ScaledByStage()
         {
             yield return null;
-            gold.GoldBonusLevel = 10;
             EnemyDataSO data = CreateEnemyData(health: 10f, gold: 4);
             GameObject prefab = CreateEnemyPrefab(data, out _);
             SetField(prefab.GetComponent<EnemyBase>(), "goldDropped", goldDropped);
@@ -172,8 +168,8 @@ namespace Vanguard.Tests
 
             enemy.ApplyProjectileDamage(50f, Vector3.zero);
 
-            // 4 x 1,5 = 6 de drop base; o nível 10 dobra: 12.
-            Assert.AreEqual(12, gold.RunGold);
+            // 4 x 1,5 = 6.
+            Assert.AreEqual(6, gold.RunGold);
         }
 
         [UnityTest]

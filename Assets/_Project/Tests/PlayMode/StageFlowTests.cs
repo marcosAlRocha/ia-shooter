@@ -57,13 +57,13 @@ namespace Vanguard.Tests
             Assert.IsFalse(IsVisible("DefeatPanel"));
             Assert.IsTrue(IsVisible("NextButton"));
             StringAssert.Contains("FASE 1 CONCLUÍDA", TextOf("VictoryPanel/Title"));
-            StringAssert.Contains("+60", TextOf("VictoryPanel/Gold"), "40 coletados + 20 de bônus de vitória");
-            StringAssert.Contains("+20", TextOf("VictoryPanel/Bonus"));
+            StringAssert.Contains("+40", TextOf("VictoryPanel/Gold"), "40 coletados, sem bônus de vitória (Economia v2)");
+            Assert.IsFalse(IsVisible("Bonus"), "sem bônus de vitória, a linha some");
 
             SaveData saved = new SaveSystem(SavePath).Load();
-            Assert.AreEqual(60, saved.gold);
+            Assert.AreEqual(40, saved.gold);
             Assert.AreEqual(1, saved.currentStage, "A fase 2 foi liberada.");
-            StringAssert.Contains("60", TextOf("VictoryPanel/Total"));
+            StringAssert.Contains("40", TextOf("VictoryPanel/Total"));
         }
 
         [UnityTest]
@@ -248,22 +248,22 @@ namespace Vanguard.Tests
             Game.SetState(GameState.Menu);
             yield return null;
 
-            Assert.AreEqual(30, goldAfterFirst, "10 coletados + 20 de bônus");
-            Assert.AreEqual(30, new SaveSystem(SavePath).Load().gold);
+            Assert.AreEqual(10, goldAfterFirst, "10 coletados, sem bônus");
+            Assert.AreEqual(10, new SaveSystem(SavePath).Load().gold);
         }
 
         [UnityTest]
-        public IEnumerator GoldBonusLevel_FromTheSave_IsAppliedToTheRun()
+        public IEnumerator OldSaveWithGoldBonusLevel_DoesNotChangeTheDrops()
         {
             SaveData save = SaveData.CreateNew();
-            save.goldBonusLevel = 10; // +100%
+            save.goldBonusLevel = 10; // campo antigo: ignorado na Economia v2
             UseSave(save);
 
             Click("PlayButton");
             yield return null;
             GoldManager.Instance.Collect(10);
 
-            Assert.AreEqual(20, GoldManager.Instance.RunGold);
+            Assert.AreEqual(10, GoldManager.Instance.RunGold);
         }
 
         // ---------------------------------------------------------------- Recomeçar da fase 1
@@ -296,7 +296,7 @@ namespace Vanguard.Tests
             SaveData save = SaveData.CreateNew();
             save.currentStage = 3;
             save.gold = 77;
-            save.goldBonusLevel = 2;
+            save.firePowerLevel = 2;
             UseSave(save);
             yield return null;
 
@@ -313,7 +313,7 @@ namespace Vanguard.Tests
             SaveData after = new SaveSystem(SavePath).Load();
             Assert.AreEqual(0, after.currentStage);
             Assert.AreEqual(77, after.gold, "Ouro mantido.");
-            Assert.AreEqual(2, after.goldBonusLevel, "Melhorias mantidas.");
+            Assert.AreEqual(2, after.firePowerLevel, "Melhorias mantidas.");
             Assert.AreEqual("FASE 1", TextOf("MenuPanel/StageLabel"));
             Assert.IsFalse(IsVisible("RestartButton"), "De volta à fase 1 não há mais o que recomeçar.");
             Assert.AreEqual(GameState.Menu, Game.State, "Fica no menu: o jogador aperta JOGAR.");

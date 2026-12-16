@@ -177,7 +177,7 @@ namespace Vanguard.Tests
                 SaveData data = SaveData.CreateNew();
                 GameSettings.Toggle(data, SettingType.Music);
 
-                MenuState state = MenuFlowController.Build(data, 0, 30, config, 10, 0.1f);
+                MenuState state = MenuFlowController.Build(data, 0, 30, config, 10);
 
                 Assert.IsTrue(state.sfxOn);
                 Assert.IsFalse(state.musicOn);
@@ -195,7 +195,7 @@ namespace Vanguard.Tests
             SaveData data = SaveData.CreateNew();
             data.vibrationOff = true;
 
-            MenuState state = MenuFlowController.Build(data, 0, 30, null, 10, 0.1f);
+            MenuState state = MenuFlowController.Build(data, 0, 30, null, 10);
 
             Assert.IsFalse(state.vibrationOn);
             Assert.IsTrue(state.sfxOn);

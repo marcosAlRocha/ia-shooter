@@ -128,19 +128,17 @@ namespace Vanguard
             PlayerProgress progress = PlayerProgress.Instance;
             if (progress == null) return;
 
-            // Tamanho base da tropa (sem a melhoria) e bônus de ouro por nível vêm dos dados do jogo.
+            // Tamanho base da tropa (sem a melhoria) vem dos dados do jogo.
             SquadManager squad = SquadManager.Instance;
             int squadBase = squad != null ? squad.StartCount - squad.StartBonus : 0;
-            GoldManager gold = GoldManager.Instance;
-            float goldPerLevel = gold != null && gold.Config != null ? gold.Config.bonusPerLevel : 0f;
 
             menuStateChanged.Raise(Build(progress.Data, progress.SelectedStageIndex, catalog != null ? catalog.Count : 1,
-                upgrades, squadBase, goldPerLevel));
+                upgrades, squadBase));
         }
 
         /// <summary>Estado da tela inicial a partir do save (puro, para testes).</summary>
         public static MenuState Build(SaveData data, int selectedIndex, int stageCount, UpgradeConfigSO config,
-            int squadBase, float goldBonusPerLevel)
+            int squadBase)
         {
             MenuState state = new MenuState
             {
@@ -159,8 +157,6 @@ namespace Vanguard
                 squadBase + UpgradeRules.StartSquadBonus(data.startSquadLevel, config.squadPerLevel));
             state.firePower = Info(data, config, UpgradeType.FirePower,
                 UpgradeRules.Percent(data.firePowerLevel, config.firePowerPerLevel));
-            state.goldBonus = Info(data, config, UpgradeType.GoldBonus,
-                UpgradeRules.Percent(data.goldBonusLevel, goldBonusPerLevel));
             return state;
         }
 

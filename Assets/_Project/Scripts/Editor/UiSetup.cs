@@ -284,8 +284,7 @@ namespace Vanguard.EditorTools
             rows = new[]
             {
                 CreateUpgradeRow(panel.transform, "TROPA INICIAL", 0, 270f, "{0} soldados no início"),
-                CreateUpgradeRow(panel.transform, "PODER DE FOGO", 1, 70f, "+{0}% de dano"),
-                CreateUpgradeRow(panel.transform, "GANHOS DE OURO", 2, -130f, "+{0}% de ouro")
+                CreateUpgradeRow(panel.transform, "PODER DE FOGO", 1, 70f, "+{0}% de dano")
             };
 
             CreateButton(panel.transform, "PlayButton", "JOGAR", new Vector2(0f, -430f), new Vector2(560f, 170f), GREEN, "RequestPlay");
