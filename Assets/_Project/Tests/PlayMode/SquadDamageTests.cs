@@ -271,6 +271,74 @@ namespace Vanguard.Tests
             Assert.IsTrue(crush.IsConsumed);
         }
 
+        // Issue 6.16: o trigger da tropa é um quadrado maior que a formação; o dano exige tocar o círculo.
+        private ContactDamage CreateEnemyAt(Vector3 position, out BoxCollider box)
+        {
+            EnemyDataSO data = ScriptableObject.CreateInstance<EnemyDataSO>();
+            data.contactDamage = 3;
+            extras.Add(data);
+
+            GameObject enemy = CreateHazard("Enemy", ProjectLayers.ENEMIES, position);
+            enemy.SetActive(false);
+            box = enemy.GetComponent<BoxCollider>();
+            box.size = new Vector3(0.9f, 0.9f, 0.9f);
+            ContactDamage contact = enemy.AddComponent<ContactDamage>();
+            contact.Data = data;
+            SetField(contact, "triggerCollider", box);
+            enemy.SetActive(true);
+            return contact;
+        }
+
+        private void MakeSquadTriggerLikeTheGame()
+        {
+            squad.SetCount(100);
+            BoxCollider squadBox = squadHost.GetComponent<BoxCollider>();
+            float half = SquadContact.TriggerHalfSize(squad.VisibleCount, 0.28f);
+            squadBox.size = new Vector3(half * 2f, 1f, half * 2f);
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyInTheCornerOfTheBox_NotTouchingTheFormation_DoesNoDamage()
+        {
+            yield return null;
+            squadHost.transform.position = new Vector3(0f, 0f, 50f);
+            MakeSquadTriggerLikeTheGame();
+
+            // Canto do quadrado: dentro da caixa antiga, a ~3,6 m do centro (círculo de ~3 m).
+            ContactDamage contact = CreateEnemyAt(new Vector3(3.0f, 0f, 53.0f), out BoxCollider enemyBox);
+
+            for (int i = 0; i < 4; i++) yield return new WaitForFixedUpdate();
+            Physics.SyncTransforms();
+            Assert.IsTrue(squadHost.GetComponent<BoxCollider>().bounds.Intersects(enemyBox.bounds),
+                "o caso só vale se o trigger quadrado (antigo) já tocasse o inimigo");
+
+            Assert.AreEqual(100, squad.ActiveCount);
+            Assert.IsFalse(contact.IsConsumed);
+            Assert.AreEqual(0, damagedCalls);
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyArrivingAtAnIdleSquad_AfterItWouldSleep_StillDamagesOnTouch()
+        {
+            yield return null;
+            squadHost.transform.position = new Vector3(0f, 0f, 50f);
+            MakeSquadTriggerLikeTheGame();
+            ContactDamage contact = CreateEnemyAt(new Vector3(0f, 0f, 62f), out BoxCollider enemyBox);
+
+            // Tropa parada tempo suficiente para um Rigidbody comum dormir.
+            yield return new WaitForSeconds(0.7f);
+            Assert.AreEqual(100, squad.ActiveCount);
+
+            // O inimigo chega pela frente e toca o círculo (z mín. 2,55 m, raio ~3 m).
+            enemyBox.transform.position = new Vector3(0f, 0f, 53.0f);
+            for (int i = 0; i < 4; i++) yield return new WaitForFixedUpdate();
+            yield return null;
+
+            Assert.IsTrue(contact.IsConsumed);
+            Assert.AreEqual(97, squad.ActiveCount);
+            Assert.AreEqual(1, damagedCalls);
+        }
+
         [UnityTest]
         public IEnumerator DodgedObstacle_NoContact_NoDamage()
         {

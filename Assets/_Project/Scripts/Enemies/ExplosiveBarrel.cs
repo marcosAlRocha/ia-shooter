@@ -77,10 +77,16 @@ namespace Vanguard
             else if (hitFlash != null) hitFlash.Flash();
         }
 
-        private void OnTriggerEnter(Collider other)
+        // Stay (não Enter): o trigger da tropa é só a aproximação; o barril espera o toque real no círculo da formação.
+        private void OnTriggerStay(Collider other)
         {
             // A matriz de colisão só deixa a layer Squad chegar aqui.
-            if (!exploded) Explode(true);
+            if (exploded) return;
+
+            SquadManager squad = SquadManager.Instance;
+            if (squad != null && triggerCollider != null && !squad.Touches(triggerCollider.bounds)) return;
+
+            Explode(true);
         }
 
         private void Explode(bool byContact = false)

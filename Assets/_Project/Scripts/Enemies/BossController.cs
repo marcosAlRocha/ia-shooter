@@ -162,13 +162,15 @@ namespace Vanguard
             }
         }
 
-        private void OnTriggerEnter(Collider other)
+        // Stay (não Enter): o trigger da tropa é só a aproximação; o boss espera o toque real no círculo da formação.
+        private void OnTriggerStay(Collider other)
         {
             // A matriz de colisão só deixa a layer Squad chegar aqui. A pista inteira é coberta: sem desvio.
             if (!alive || reachedSquad) return;
 
             SquadManager squad = SquadManager.Instance;
             if (squad == null) return;
+            if (triggerCollider != null && !squad.Touches(triggerCollider.bounds)) return;
 
             reachedSquad = true;
             squad.TakeDamage(squad.ActiveCount); // zera a tropa -> SquadEliminated -> GameOver

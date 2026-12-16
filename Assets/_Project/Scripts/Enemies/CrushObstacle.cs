@@ -53,9 +53,16 @@ namespace Vanguard
             ProjectileTargets.Unregister(triggerCollider);
         }
 
-        private void OnTriggerEnter(Collider other)
+        // Stay (não Enter): o trigger da tropa é só a aproximação; o dano espera o toque real no círculo da formação.
+        private void OnTriggerStay(Collider other)
         {
-            Apply(SquadManager.Instance);
+            if (consumed) return;
+
+            SquadManager squad = SquadManager.Instance;
+            if (squad == null) return;
+            if (triggerCollider != null && !squad.Touches(triggerCollider.bounds)) return;
+
+            Apply(squad);
         }
 
         public bool Apply(SquadManager squad)
