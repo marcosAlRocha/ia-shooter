@@ -145,6 +145,7 @@ namespace Vanguard.EditorTools
             menuSo.FindProperty("requestStageStep").objectReferenceValue = Asset<IntEventSO>(EVENTS + "RequestStageStep.asset");
             menuSo.FindProperty("requestBuyUpgrade").objectReferenceValue = Asset<IntEventSO>(EVENTS + "RequestBuyUpgrade.asset");
             menuSo.FindProperty("requestToggleSetting").objectReferenceValue = Asset<IntEventSO>(EVENTS + "RequestToggleSetting.asset");
+            menuSo.FindProperty("requestResetStats").objectReferenceValue = Asset<GameEventSO>(EVENTS + "RequestResetStats.asset");
             menuSo.FindProperty("stageNumberChanged").objectReferenceValue = Asset<IntEventSO>(EVENTS + "StageNumberChanged.asset");
             menuSo.FindProperty("menuStateChanged").objectReferenceValue = Asset<MenuStateEventSO>(EVENTS + "MenuState.asset");
             menuSo.ApplyModifiedPropertiesWithoutUndo();

@@ -44,6 +44,16 @@ namespace Vanguard
             currentStage = 0;
         }
 
+        /// <summary>Zera fase, ouro e melhorias. Opções de som/vibração e o tutorial visto são mantidos.</summary>
+        public void ResetStats()
+        {
+            currentStage = 0;
+            gold = 0;
+            startSquadLevel = 0;
+            firePowerLevel = 0;
+            goldBonusLevel = 0;
+        }
+
         public SaveData Clone()
         {
             return (SaveData)MemberwiseClone();
