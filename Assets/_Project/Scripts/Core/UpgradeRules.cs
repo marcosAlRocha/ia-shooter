@@ -79,16 +79,20 @@ namespace Vanguard
             return Mathf.Max(0, level) * Mathf.Max(0, perLevel);
         }
 
-        /// <summary>Multiplicador de dano do Poder de Fogo: <c>1 + nível × bônusPorNível</c>.</summary>
+        /// <summary>
+        /// Multiplicador de dano do Poder de Fogo, COMPOSTO: <c>(1 + taxa) ^ nível</c> (Issue 6.14: com +5% linear o ganho por
+        /// compra caía a +2% nos níveis caros; o composto mantém o ganho por nível). Com a taxa 0,04: x1,37 no nível 8,
+        /// x1,80 no 15 e x3,24 no 30.
+        /// </summary>
         public static float FirePowerMultiplier(int level, float perLevel)
         {
-            return 1f + Mathf.Max(0, level) * Mathf.Max(0f, perLevel);
+            return Mathf.Pow(1f + Mathf.Max(0f, perLevel), Mathf.Max(0, level));
         }
 
-        /// <summary>Bônus percentual inteiro (para exibir), por exemplo nível 3 × 0,05 = 15.</summary>
-        public static int Percent(int level, float perLevel)
+        /// <summary>Bônus percentual inteiro do Poder de Fogo (para exibir), por exemplo nível 8 × 0,04 = +37.</summary>
+        public static int FirePowerPercent(int level, float perLevel)
         {
-            return Mathf.RoundToInt(Mathf.Max(0, level) * Mathf.Max(0f, perLevel) * 100f);
+            return Mathf.RoundToInt((FirePowerMultiplier(level, perLevel) - 1f) * 100f);
         }
     }
 }

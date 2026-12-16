@@ -166,25 +166,55 @@ namespace Vanguard.Tests
         }
 
         [Test]
-        public void FirePowerMultiplier_IsFivePercentPerLevelByDefault()
+        public void FirePowerMultiplier_IsCompoundFourPercentPerLevelByDefault()
         {
             Assert.AreEqual(1f, UpgradeRules.FirePowerMultiplier(0, config.firePowerPerLevel), 1e-5f);
-            Assert.AreEqual(1.5f, UpgradeRules.FirePowerMultiplier(10, config.firePowerPerLevel), 1e-5f);
+            Assert.AreEqual(1.04f, UpgradeRules.FirePowerMultiplier(1, config.firePowerPerLevel), 1e-5f);
+            Assert.AreEqual(Mathf.Pow(1.04f, 8), UpgradeRules.FirePowerMultiplier(8, config.firePowerPerLevel), 1e-4f);
+            Assert.AreEqual(3.2434f, UpgradeRules.FirePowerMultiplier(30, config.firePowerPerLevel), 1e-3f);
+        }
+
+        [Test]
+        public void FirePowerMultiplier_EveryLevelGrowsFourPercentOfThePrevious()
+        {
+            // O objetivo do composto (Issue 6.14): o ganho por compra não cai com o nível, ao contrário do linear (+5% -> +2%).
+            for (int level = 0; level < 30; level++)
+            {
+                float gain = UpgradeRules.FirePowerMultiplier(level + 1, 0.04f) / UpgradeRules.FirePowerMultiplier(level, 0.04f) - 1f;
+                Assert.AreEqual(0.04f, gain, 1e-4f, $"nível {level} -> {level + 1}");
+            }
+        }
+
+        [Test]
+        public void FirePowerMultiplier_StaysCloseToTheOldLinearUpToLevel15_ThenPullsAhead()
+        {
+            // Mantém o poder do começo e do meio (calibrado e testado no aparelho) e reforça só os níveis caros.
+            foreach (int level in new[] { 1, 4, 8, 12, 15 })
+            {
+                float oldLinear = 1f + 0.05f * level;
+                float compound = UpgradeRules.FirePowerMultiplier(level, 0.04f);
+                Assert.AreEqual(oldLinear, compound, oldLinear * 0.035f, $"nível {level}");
+            }
+
+            Assert.Greater(UpgradeRules.FirePowerMultiplier(20, 0.04f), 1f + 0.05f * 20 + 0.15f);
+            Assert.Greater(UpgradeRules.FirePowerMultiplier(30, 0.04f), 1f + 0.05f * 30 + 0.6f);
         }
 
         [Test]
         public void Effects_IgnoreNegativeLevels()
         {
             Assert.AreEqual(0, UpgradeRules.StartSquadBonus(-5, 1));
-            Assert.AreEqual(1f, UpgradeRules.FirePowerMultiplier(-5, 0.05f), 1e-5f);
-            Assert.AreEqual(0, UpgradeRules.Percent(-5, 0.1f));
+            Assert.AreEqual(1f, UpgradeRules.FirePowerMultiplier(-5, 0.04f), 1e-5f);
+            Assert.AreEqual(0, UpgradeRules.FirePowerPercent(-5, 0.1f));
         }
 
         [Test]
-        public void Percent_RoundsToWholeNumber()
+        public void FirePowerPercent_RoundsToWholeNumber()
         {
-            Assert.AreEqual(15, UpgradeRules.Percent(3, 0.05f));
-            Assert.AreEqual(30, UpgradeRules.Percent(3, 0.1f));
+            Assert.AreEqual(0, UpgradeRules.FirePowerPercent(0, 0.04f));
+            Assert.AreEqual(37, UpgradeRules.FirePowerPercent(8, 0.04f));   // 1,0400^8 = 1,3686
+            Assert.AreEqual(80, UpgradeRules.FirePowerPercent(15, 0.04f));  // 1,8009
+            Assert.AreEqual(224, UpgradeRules.FirePowerPercent(30, 0.04f)); // 3,2434
         }
 
         // ---------------------------------------------------------------- Seleção de fase
@@ -262,7 +292,7 @@ namespace Vanguard.Tests
             Assert.AreEqual(3, state.selectedStage);
             Assert.AreEqual(7, state.unlockedStage);
             Assert.AreEqual(14, state.startSquad.effect);
-            Assert.AreEqual(15, state.firePower.effect);
+            Assert.AreEqual(12, state.firePower.effect, "nível 3 composto: 1,04^3 = 1,1249 -> +12%");
             Assert.IsTrue(state.startSquad.affordable);
             Assert.AreEqual(UpgradeRules.Cost(config.firePower, 3), state.firePower.cost);
         }
@@ -337,7 +367,7 @@ namespace Vanguard.Tests
         public void DefaultConfig_FollowsBacklogSpec()
         {
             Assert.AreEqual(1, config.squadPerLevel, "Tropa Inicial: +1 por nível");
-            Assert.AreEqual(0.05f, config.firePowerPerLevel, 1e-5f, "Poder de Fogo: +5% por nível");
+            Assert.AreEqual(0.04f, config.firePowerPerLevel, 1e-5f, "Poder de Fogo: x1,04 composto por nível (Issue 6.14)");
             foreach (UpgradeType type in new[] { UpgradeType.StartSquad, UpgradeType.FirePower })
             {
                 Assert.IsNotEmpty(config.Curve(type).tiers, $"{type}: preço fixo por faixas (Economia v2)");

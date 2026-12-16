@@ -49,8 +49,8 @@ namespace Vanguard
         [Tooltip("Soldados extras no início de cada fase por nível de 'Tropa Inicial'.")]
         [Min(0)] public int squadPerLevel = 1;
 
-        [Tooltip("Bônus de dano por nível de 'Poder de Fogo' (0,05 = +5% por nível).")]
-        [Min(0f)] public float firePowerPerLevel = 0.05f;
+        [Tooltip("Crescimento COMPOSTO do dano por nível de 'Poder de Fogo': 0,04 = x1,04 por nível (x1,37 no nível 8, x1,80 no 15, x3,24 no 30).")]
+        [Min(0f)] public float firePowerPerLevel = 0.04f;
 
         [Header("Custo (ouro)")]
         public UpgradeCurve startSquad = new UpgradeCurve
